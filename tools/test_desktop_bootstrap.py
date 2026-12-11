@@ -70,10 +70,27 @@ class DesktopBootstrapTest(unittest.TestCase):
             self.assertEqual(desktop.run(self.root, self.assets), 3)
         marker = json.loads(self.marker.read_text())
         self.assertEqual(marker["profile"], "desktop-v1")
+        self.assertEqual(marker["formats"], "desktop-v1")
         self.assertEqual(set(marker["files"]), {p.relative_to(self.root).as_posix()
                                                for p in (self.include, self.header, self.body)})
         with self.assertRaisesRegex(ValueError, "fresh decomp worktree"):
             desktop.run(self.root, self.assets)
+
+    def test_console_formats_add_the_upgrade_tables(self):
+        upgrade = desktop.include_dir(self.root) / "save_upgrade.inc"
+
+        def component(root, assets, name, protoc, preview):
+            if name == "small":
+                return {self.include: b"include"}
+            if name == "protobuf":
+                return {self.header: b"header", self.body: b"translation-unit", upgrade: b"tables"}
+            return {}
+
+        with patch.object(desktop, "_component_outputs", side_effect=component):
+            self.assertEqual(desktop.run(self.root, self.assets), 4)
+        marker = json.loads(self.marker.read_text())
+        self.assertEqual(marker["formats"], "console")
+        self.assertIn("src/X/Common/generated-game-data/save_upgrade.inc", marker["files"])
 
 
 if __name__ == "__main__":

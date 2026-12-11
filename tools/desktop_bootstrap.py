@@ -1,11 +1,15 @@
 # SPDX-License-Identifier: MIT
-"""Assemble desktop-generated files without consulting a console program or RomFS (except a
-staged font-colors.bin and error-sounds.bin, tables read from the player's own eboot.bin)."""
+"""Assemble desktop-generated files without consulting a console program or RomFS (except
+tables and the console's message formats read from the player's own eboot.bin by SHA-256 and
+staged beside the metadata: font-colors.bin, error-sounds.bin, actor-particles.bin and
+console-formats/, see desktop_console_formats.py)."""
 import hashlib
 import json
 from pathlib import Path
 import re
 from tempfile import TemporaryDirectory
+
+import desktop_console_formats as console_formats
 
 COMPONENTS = ("small", "tables", "sno", "lua", "attributes", "protobuf")
 MARKER = ".desktop-v1"
@@ -72,19 +76,31 @@ def _component_outputs(root, assets, component, protoc, preview):
         from desktop_lua_tables import generate
         result = generate(root, allow_partial=preview)
     elif component == "attributes":
-        from desktop_save import attribute_includes
-        result = attribute_includes(root)
+        formats = console_formats.staged(assets)
+        if formats:
+            result = console_formats.attribute_includes(formats["tables"])
+        else:
+            from desktop_save import attribute_includes
+            result = attribute_includes(root)
     elif component == "protobuf":
-        from desktop_save import generate_bindings
         if not protoc:
             raise ValueError("protobuf requires the public protoc 2.6.0 compiler")
-        bindings = generate_bindings(root, protoc)
+        formats = console_formats.staged(assets)
+        if formats:
+            bindings = console_formats.generate_bindings(root, formats["descriptors"], protoc)
+        else:
+            from desktop_save import generate_bindings
+            bindings = generate_bindings(root, protoc)
         outputs = {}
         for path, content in bindings.items():
             path = Path(path)
             if path.parent != binding_dir(root) or not re.fullmatch(r"\w+\.pb\.(cc|h)", path.name):
                 raise ValueError("protobuf generator returned an unexpected output path")
             outputs[path] = content
+        if formats:
+            # The tables the recomp's host converts desktop v1 saves with (private, like the rest).
+            outputs[include_dir(root) / console_formats.UPGRADE_FILE] = \
+                console_formats.upgrade_include(root, protoc, formats).encode()
         return outputs
     else:
         raise ValueError(f"unknown desktop component: {component}")
@@ -93,11 +109,17 @@ def _component_outputs(root, assets, component, protoc, preview):
     return {include_dir(root) / name: data.encode() for name, data in result.items()}
 
 
-def _require_complete(root, outputs):
+def _require_complete(root, outputs, formats="desktop-v1"):
     expected = json.loads((root / "config/local_game_data.json").read_text())
     includes = {include_dir(root) / name for name in expected["includes"] if name != "issuer_mapping.inc"}
-    bindings = {binding_dir(root) / (name + ext) for name in expected["descriptors"].keys() - RETIRED_PROTO_FAMILIES
-                for ext in (".pb.cc", ".pb.h")}
+    # The console's formats keep every family (the game's own bindings, as on Switch) and add
+    # the save upgrade tables. Keep synchronized with NSD3Recomp cmake/Decomp.cmake.
+    families = expected["descriptors"].keys()
+    if formats == "console":
+        includes.add(include_dir(root) / console_formats.UPGRADE_FILE)
+    else:
+        families -= RETIRED_PROTO_FAMILIES
+    bindings = {binding_dir(root) / (name + ext) for name in families for ext in (".pb.cc", ".pb.h")}
     missing = (includes | bindings) - outputs.keys()
     extra = outputs.keys() - (includes | bindings)
     if missing or extra:
@@ -144,10 +166,14 @@ def run(root, metadata, protoc=None, preview=None, components=COMPONENTS):
         _write(preview, private)
         return len(private)
 
-    _require_complete(root, outputs)
+    formats = "console" if include_dir(root) / console_formats.UPGRADE_FILE in outputs else "desktop-v1"
+    _require_complete(root, outputs, formats)
     marker = include_dir(root) / MARKER
     outputs[marker] = (json.dumps({
         "profile": "desktop-v1",
+        # "console": the game's own message and save formats from the player's eboot.bin;
+        # "desktop-v1": the renumbered desktop v1 schemas (a copy without the 2.7.7 update).
+        "formats": formats,
         "files": {path.relative_to(root).as_posix(): hashlib.sha256(data).hexdigest()
                   for path, data in sorted(outputs.items())}
     }, indent=2) + "\n").encode()

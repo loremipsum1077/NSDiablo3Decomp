@@ -32,7 +32,12 @@ or bypass console protections. The one exception: the staging tool finds the gam
 and error sound tables and the actor particle table in the player's own `eboot.bin` by SHA-256
 and stages them as `font-colors.bin`, `error-sounds.bin` and `actor-particles.bin`, which
 `tools/desktop_small_tables.py` and `tools/desktop_game_tables.py` check against the same
-hashes (issues 245, 252). Only the hash is tracked.
+hashes (issues 245, 252). It also stages the game's 24 protobuf descriptors and four
+saved-attribute tables as `console-formats/`; with them, `tools/desktop_console_formats.py`
+builds the console's own bindings and attribute includes (as the Switch bootstrap does) and a
+private `save_upgrade.inc` with which NSD3Recomp upgrades desktop v1 saves once. The marker then
+says `"formats": "console"`. Without them (a copy without the 2.7.7 update) the desktop v1
+schemas are used. Only the hashes are tracked.
 
 - Keep the staging directory outside tracked source. It can contain `CoreTOC.dat`,
   `UI/GameHUDPC.ui`, the console achievement `.achu` and applicable
@@ -52,7 +57,8 @@ hashes (issues 245, 252). Only the hash is tracked.
   runtime asset tree. The metadata directory is not a runtime asset tree.
 - Treat desktop v1 saves as isolated. Do not import Switch, PS4, or old Recomp saves.
   Use a new save directory. Changing attribute IDs, scopes or protobuf field tags or
-  wire types after v1 is accepted would break existing desktop saves.
+  wire types after v1 is accepted would break existing desktop saves (and their upgrade
+  to the console's format, which maps them by name).
 - For a Switch oracle test use a separate scratch directory; neither the oracle nor its
   generated output is an input to this bootstrap. Use the existing Switch bootstrap
   in a separate checkout for the stock profile. Never commit game data, generated
