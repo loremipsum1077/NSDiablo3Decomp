@@ -118,6 +118,18 @@ class GameTables(unittest.TestCase):
         self.assertEqual(len({(a, b) for a, b, _, _ in rows}), 51)
         self.assertTrue(all((sno == -1) != (tag == 0xffffffff) for _, _, sno, tag in rows))
 
+    def test_achievement_events_name_criteria(self):
+        # Issue 236: criteria names come from each event's operand; 0 leaves the row blank.
+        rows = {int(m[1]): (int(m[0]), int(m[2])) for m in re.findall(
+            r'\{ (-?\d+), (\d+), "[^"]*", (-?\d+) \}',
+            tables.achievements(ROOT, Assets({'d3.achievements_console.pb.bin.achu': achievement_sample()})))}
+        self.assertEqual(rows[604], (7, 106))   # Lore Learned -> conversation
+        self.assertEqual(rows[406], (5, 104))   # Quest/Event Completed -> quest
+        self.assertEqual(rows[101], (2, 102))   # monster kill -> monster
+        self.assertEqual(rows[407], (5, 109))   # level area
+        self.assertEqual(rows[3001], (0, 218))  # Interact
+        self.assertEqual(sum(1 for _, op in rows.values() if op), 88)
+
     def test_preview_is_not_completion(self):
         self.assertEqual(set(tables.generate(ROOT, Assets(), allow_partial=True)),
                          {'actor_particles.inc', 'button_maps.inc'})

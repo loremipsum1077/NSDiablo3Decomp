@@ -72,21 +72,35 @@ def achievement_ids(data):
     return events
 
 
-def _event_operand(name):
-    # Only request a typed display lookup for unambiguous event comparands.
-    if name == 'COMPLETE_QUEST_STEP':
-        return 1003
-    if name in {'ENTER_LEVEL_AREA', 'LEAVE_LEVEL_AREA'}:
-        return 109
-    if name in {'COMPLETE_CONVERSATION', 'INITIATE_CONVERSATION'}:
-        return 106
-    if name in {'ACQUIRE_ITEM', 'CRAFT_ITEM', 'ITEM_PURCHASED'}:
-        return 301
-    if name == 'SALVAGE_ITEM':  # SSalvage passes ItemGetQualityLevel, not an item GBID.
-        return 204
-    if name in {'PLAYER_POWER_STARTED', 'PLAYER_HIT_BY_POWER', 'PLAYER_DAMAGED_BY_POWER'}:
-        return 101
-    return 0
+# Achievement::gEvents category and operand per event ID, as the console executable's 135-row
+# table holds them (AchievementDefines.h:492). The operand picks how DisplayStringFromEvent names a
+# criterion (102 monster, 104 quest, 106 conversation/lore, 109 level area, ...); 0 shows no name.
+# Plain enumeration numbers only: labels still come from the tracked enum.
+_EVENT_ROWS = {
+    1: (1, 303), 2: (1, 301), 4: (1, 301), 5: (1, 204), 6: (1, 204), 7: (1, 308),
+    8: (1, 222), 9: (1, 304), 10: (1, 0), 11: (1, 0), 13: (1, 0), 14: (1, 0),
+    15: (1, 217), 16: (1, 0), 17: (1, 204), 18: (1, 222), 19: (1, 0), 21: (1, 301),
+    22: (1, 110), 25: (1, 309), 26: (1, 0), 27: (1, 301), 28: (1, 0), 29: (1, 0),
+    30: (1, 0), 31: (1, 0), 32: (1, 0), 33: (1, 0), 34: (1, 0), 101: (2, 102),
+    102: (2, 102), 103: (2, 102), 104: (2, 102), 105: (2, 102), 106: (2, 102), 108: (2, 108),
+    109: (2, 102), 110: (2, 227), 111: (2, 102), 112: (2, 108), 200: (0, 2), 201: (3, 101),
+    206: (3, 207), 207: (3, 0), 208: (3, 101), 209: (3, 101), 210: (3, 111), 211: (3, 207),
+    212: (3, 207), 213: (3, 101), 215: (3, 101), 216: (3, 101), 217: (3, 101), 301: (8, 210),
+    302: (8, 209), 304: (8, 226), 401: (5, 1), 403: (8, 1), 404: (5, 107), 405: (5, 219),
+    406: (5, 104), 407: (5, 109), 408: (5, 109), 410: (5, 1003), 411: (5, 1), 412: (5, 104),
+    413: (5, 104), 414: (5, 104), 415: (5, 104), 416: (5, 1), 417: (5, 230), 501: (6, 208),
+    504: (6, 0), 505: (6, 101), 506: (6, 101), 507: (6, 208), 508: (6, 225), 509: (6, 225),
+    510: (6, 101), 511: (6, 208), 512: (6, 0), 513: (6, 0), 514: (6, 208), 516: (6, 229),
+    517: (6, 101), 518: (6, 207), 519: (6, 101), 520: (6, 101), 521: (6, 101), 522: (2, 102),
+    523: (6, 0), 524: (6, 0), 525: (6, 0), 526: (6, 0), 527: (6, 0), 528: (6, 0),
+    529: (6, 0), 530: (6, 0), 531: (6, 0), 550: (6, 0), 551: (6, 0), 601: (7, 106),
+    602: (7, 102), 603: (7, 106), 604: (7, 106), 605: (7, 1004), 700: (9, 1), 701: (9, 0),
+    702: (9, 0), 703: (9, 0), 704: (9, 103), 705: (9, 208), 710: (9, 0), 711: (9, 0),
+    712: (9, 0), 713: (9, 0), 740: (9, 0), 741: (9, 0), 742: (9, 0), 743: (9, 0),
+    744: (9, 0), 745: (9, 0), 760: (9, 101), 761: (9, 101), 762: (9, 101), 763: (9, 101),
+    764: (9, 101), 765: (9, 101), 3001: (0, 218), 3002: (0, 302), 3003: (0, 0), 3100: (0, 0),
+    3200: (0, 0), 3300: (0, 0), 9999: (0, 0),
+}
 
 
 def achievements(root, assets):
@@ -103,9 +117,9 @@ def achievements(root, assets):
     out = []
     for i in sorted(ids):
         label = labels.get(i, f"EVENT_{i}")
-        # Desktop-only grouping by functional block in the tracked event enumeration.
-        category = i // 100 if i < 800 else 30 if i < 4000 else 0
-        out.append(f'    {{ {category}, {i}, {json.dumps(label.replace("_", " ").title())}, {_event_operand(label)} }},')
+        # Events the console table lacks keep no category or operand (no criterion name).
+        category, operand = _EVENT_ROWS.get(i, (0, 0))
+        out.append(f'    {{ {category}, {i}, {json.dumps(label.replace("_", " ").title())}, {operand} }},')
     return '\n'.join(out) + '\n'
 
 
