@@ -1,6 +1,6 @@
 # SPDX-License-Identifier: MIT
 """Assemble desktop-generated files without consulting a console program or RomFS (except a
-staged font-colors.bin, the text colour table read from the player's own eboot.bin)."""
+staged font-colors.bin and error-sounds.bin, tables read from the player's own eboot.bin)."""
 import hashlib
 import json
 from pathlib import Path
@@ -54,9 +54,10 @@ def binding_dir(root):
 
 def _component_outputs(root, assets, component, protoc, preview):
     if component == "small":
-        from desktop_small_tables import generate, FONT_COLORS_FILE
-        table = assets.read(FONT_COLORS_FILE) if FONT_COLORS_FILE in assets.names() else None
-        result = generate(root, assets.read("UI/GameHUDPC.ui"), table)
+        from desktop_small_tables import generate, FONT_COLORS_FILE, ERROR_SOUNDS_FILE
+        def staged(name):
+            return assets.read(name) if name in assets.names() else None
+        result = generate(root, assets.read("UI/GameHUDPC.ui"), staged(FONT_COLORS_FILE), staged(ERROR_SOUNDS_FILE))
     elif component == "tables":
         from desktop_game_tables import generate
         result = generate(root, assets, allow_partial=preview)

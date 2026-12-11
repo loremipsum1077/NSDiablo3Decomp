@@ -80,6 +80,23 @@ class SmallTablesTests(unittest.TestCase):
             with self.assertRaises(ValueError):
                 tables.font_colors(header, bad)
 
+    def test_staged_console_error_sounds(self):
+        rows = [0xffffffff if i % 3 else 1000 + i for i in range(196)]
+        table = struct.pack("<196I", *rows)
+        player = (ROOT / "src/X/Common/Player.h").read_text()
+        tags = (ROOT / "src/X/Common/TagMaps/ActorTags.h").read_text()
+        saved = tables.CONSOLE_ERROR_SOUNDS_SHA256
+        try:
+            tables.CONSOLE_ERROR_SOUNDS_SHA256 = hashlib.sha256(table).hexdigest()
+            out = tables.error_sounds(player, tags, table)
+            self.assertEqual(list(map(int, re.findall(r"\d+", out))), rows)
+            self.assertEqual(tables.generate(ROOT, hud([1, 2, 3, 4]), None, table)["error_sounds.inc"], out)
+        finally:
+            tables.CONSOLE_ERROR_SOUNDS_SHA256 = saved
+        for bad in (table, table[:-4]):
+            with self.assertRaises(ValueError):
+                tables.error_sounds(player, tags, bad)
+
 
 if __name__ == "__main__":
     unittest.main()

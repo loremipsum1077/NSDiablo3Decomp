@@ -1,7 +1,8 @@
 """Small offline 2.7.7 tables. Reads project source and a user-provided PS4 UI asset.
 
 No console binaries, SDKs, baseline includes or archives are read here; the text colour
-table can come staged (font-colors.bin) from the player's own PS4 executable. The returned
+and error sound tables can come staged (font-colors.bin, error-sounds.bin) from the player's
+own PS4 executable. The returned
 strings belong in the ignored generated-game-data directory, not in source control.
 """
 import hashlib
@@ -143,8 +144,25 @@ _VOICES = {
 }
 
 
-def error_sounds(player_header, tag_header):
+# The console's own table (one little-endian actor tag per GAMEERROR_, 0xffffffff for none),
+# when staged from the player's eboot.bin as error-sounds.bin, checked by this SHA-256; only the
+# hash is kept here. The hand-made table below stayed silent for many errors (issue 252).
+CONSOLE_ERROR_SOUNDS_SHA256 = "a224e86a2059a2a5d74d77577c3c9103d8e7e90d2dd1bce7d0ac8f8c8af9e932"
+ERROR_SOUNDS_FILE = "error-sounds.bin"
+
+
+def _sound_rows(rows):
+    return "".join("    " + ", ".join(map(str, rows[i:i+10])) + ",\n"
+                   for i in range(0, len(rows), 10))
+
+
+def error_sounds(player_header, tag_header, table=None):
     errors = _enum(player_header, "GAMEERROR_")
+    if table is not None:
+        if (len(table) != errors["COUNT"] * 4
+                or hashlib.sha256(table).hexdigest() != CONSOLE_ERROR_SOUNDS_SHA256):
+            raise ValueError("the staged error sound table is not the console's")
+        return _sound_rows(list(struct.unpack(f"<{errors['COUNT']}I", table)))
     tags = _enum(tag_header, "TAG_ACTOR_WARNING_")
     silent = 0xffffffff  # UIGame::DisplayError's no-sound sentinel, not tag 0
     rows = [silent] * errors["COUNT"]
@@ -154,13 +172,13 @@ def error_sounds(player_header, tag_header):
             if not 0 <= index < len(rows) or rows[index] != silent:
                 raise ValueError("invalid or repeated voiced error: " + cause)
             rows[index] = tags[tag]
-    return "".join("    " + ", ".join(map(str, rows[i:i+10])) + ",\n"
-                   for i in range(0, len(rows), 10))
+    return _sound_rows(rows)
 
 
-def generate(repo_root: Path, hud_ui: bytes, font_table: bytes = None):
+def generate(repo_root: Path, hud_ui: bytes, font_table: bytes = None, sound_table: bytes = None):
     """Return all five ignored include bodies; hud_ui includes its 16-byte SNO header.
-    font_table: the console's colour table when staged (else the desktop palette)."""
+    font_table, sound_table: the console's colour and error sound tables when staged (else
+    the hand-made ones)."""
     common = repo_root / "src/X/Common"
     # Mirror Image chooses one of three signature powers. Shock Pulse is the
     # desktop substitute for Charged Bolt, which is absent in PS4 2.7.7.
@@ -170,5 +188,6 @@ def generate(repo_root: Path, hud_ui: bytes, font_table: bytes = None):
         "nvn_entry_points.inc": nvn_entry_points((repo_root / "src/NintendoSDK/Include/nvn/nvn_Cpp.h").read_text()),
         "mirror_attacks.inc": "".join(f"        {json.dumps(name)},\n" for name in attacks),
         "font_colors.inc": font_colors((common / "UserInterface/FontDefinition.h").read_text(), font_table),
-        "error_sounds.inc": error_sounds((common / "Player.h").read_text(), (common / "TagMaps/ActorTags.h").read_text()),
+        "error_sounds.inc": error_sounds((common / "Player.h").read_text(), (common / "TagMaps/ActorTags.h").read_text(),
+                                          sound_table),
     }
