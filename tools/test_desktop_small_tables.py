@@ -1,3 +1,4 @@
+import hashlib
 import re
 import struct
 import unittest
@@ -61,6 +62,23 @@ class SmallTablesTests(unittest.TestCase):
         self.assertEqual(sounds[195], 0xffffffff)
         self.assertNotEqual(sounds[5], 0xffffffff)  # mana
         self.assertNotEqual(sounds[5], sounds[10])  # discipline is secondary
+
+    def test_staged_console_colours(self):
+        table = bytes(range(160))
+        header = (ROOT / "src/X/Common/UserInterface/FontDefinition.h").read_text()
+        saved = tables.CONSOLE_FONT_COLORS_SHA256
+        try:
+            tables.CONSOLE_FONT_COLORS_SHA256 = hashlib.sha256(table).hexdigest()
+            rows = tables.font_colors(header, table).splitlines()
+            self.assertEqual(len(rows), 40)
+            self.assertEqual(rows[1], "    RGBAColor(0x04, 0x05, 0x06, 0x07),")
+            out = tables.generate(ROOT, hud([1, 2, 3, 4]), table)
+            self.assertEqual(out["font_colors.inc"].splitlines(), rows)
+        finally:
+            tables.CONSOLE_FONT_COLORS_SHA256 = saved
+        for bad in (table, table[:156]):  # wrong hash, wrong length
+            with self.assertRaises(ValueError):
+                tables.font_colors(header, bad)
 
 
 if __name__ == "__main__":

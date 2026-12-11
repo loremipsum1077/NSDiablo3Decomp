@@ -1,8 +1,10 @@
 """Small offline 2.7.7 tables. Reads project source and a user-provided PS4 UI asset.
 
-No console binaries, SDKs, baseline includes or archives are needed. The returned
+No console binaries, SDKs, baseline includes or archives are read here; the text colour
+table can come staged (font-colors.bin) from the player's own PS4 executable. The returned
 strings belong in the ignored generated-game-data directory, not in source control.
 """
+import hashlib
 import json
 import re
 import struct
@@ -92,13 +94,29 @@ _COLORS = {
 }
 
 
-def font_colors(header):
+# The console's own 40-entry text colour table (RGBA bytes, FONTCOLOR_ order), when the
+# player's PS4 executable holds it: NSD3Recomp's tools/stage_desktop_metadata.py finds it in
+# the player's eboot.bin by this SHA-256 and stages it as font-colors.bin. Only the hash is
+# kept here, never the colours (issue 245: the palette below washed out item text).
+CONSOLE_FONT_COLORS_SHA256 = "0db7c202285fd1af5be1b2149bdeb2feefc69b1fa4f7170dd01e76c640805d45"
+FONT_COLORS_FILE = "font-colors.bin"
+
+
+def _rows(table):
+    return "".join("    RGBAColor(%s),\n" % ", ".join(f"0x{x:02x}" for x in table[i:i + 4])
+                   for i in range(0, len(table), 4))
+
+
+def font_colors(header, table=None):
     spec = _enum(header, "FONTCOLOR_")
+    if table is not None:
+        if len(table) != spec["LAST"] * 4 or hashlib.sha256(table).hexdigest() != CONSOLE_FONT_COLORS_SHA256:
+            raise ValueError("the staged font colour table is not the console's")
+        return _rows(table)
     rows = {spec[name]: bytes.fromhex(rgb) + b"\xff" for name, rgb in _COLORS.items()}
     if len(_COLORS) != spec["LAST"] or set(rows) != set(range(spec["LAST"])):
         raise ValueError("font specifier ordinals do not match the desktop palette")
-    return "".join("    RGBAColor(%s),\n" % ", ".join(f"0x{x:02x}" for x in rows[i])
-                   for i in range(len(rows)))
+    return _rows(b"".join(rows[i] for i in range(len(rows))))
 
 
 # Group errors by the meaning of the *actor warning sound* in ActorTags.h.
@@ -140,8 +158,9 @@ def error_sounds(player_header, tag_header):
                    for i in range(0, len(rows), 10))
 
 
-def generate(repo_root: Path, hud_ui: bytes):
-    """Return all five ignored include bodies; hud_ui includes its 16-byte SNO header."""
+def generate(repo_root: Path, hud_ui: bytes, font_table: bytes = None):
+    """Return all five ignored include bodies; hud_ui includes its 16-byte SNO header.
+    font_table: the console's colour table when staged (else the desktop palette)."""
     common = repo_root / "src/X/Common"
     # Mirror Image chooses one of three signature powers. Shock Pulse is the
     # desktop substitute for Charged Bolt, which is absent in PS4 2.7.7.
@@ -150,6 +169,6 @@ def generate(repo_root: Path, hud_ui: bytes):
         "hotbar_anchors.inc": hotbar_anchors(hud_ui),
         "nvn_entry_points.inc": nvn_entry_points((repo_root / "src/NintendoSDK/Include/nvn/nvn_Cpp.h").read_text()),
         "mirror_attacks.inc": "".join(f"        {json.dumps(name)},\n" for name in attacks),
-        "font_colors.inc": font_colors((common / "UserInterface/FontDefinition.h").read_text()),
+        "font_colors.inc": font_colors((common / "UserInterface/FontDefinition.h").read_text(), font_table),
         "error_sounds.inc": error_sounds((common / "Player.h").read_text(), (common / "TagMaps/ActorTags.h").read_text()),
     }

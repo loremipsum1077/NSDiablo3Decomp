@@ -28,7 +28,9 @@ NSO/ELF, RomFS or extracted bindings, even for an intermediate step. Its input i
 directory of already-accessible PS4 2.7.7 metadata. NSD3Recomp's
 `tools/stage_desktop_metadata.py` stages local PS4 CPK metadata, including the game's XOR64-coded data packets.
 Alternatively supply metadata that is already readable. Do not open PS4 executables or modules
-or bypass console protections.
+or bypass console protections. The one exception: the staging tool finds the game's text colour
+table in the player's own `eboot.bin` by SHA-256 and stages it as `font-colors.bin`, which
+`tools/desktop_small_tables.py` checks against the same hash (issue 245). Only the hash is tracked.
 
 - Keep the staging directory outside tracked source. It can contain `CoreTOC.dat`,
   `UI/GameHUDPC.ui`, the console achievement `.achu` and applicable
