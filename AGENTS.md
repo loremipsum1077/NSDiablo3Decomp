@@ -29,9 +29,10 @@ directory of already-accessible PS4 2.7.7 metadata. NSD3Recomp's
 `tools/stage_desktop_metadata.py` stages local PS4 CPK metadata, including the game's XOR64-coded data packets.
 Alternatively supply metadata that is already readable. Do not open PS4 executables or modules
 or bypass console protections. The one exception: the staging tool finds the game's text colour
-and error sound tables in the player's own `eboot.bin` by SHA-256 and stages them as
-`font-colors.bin` and `error-sounds.bin`, which `tools/desktop_small_tables.py` checks against
-the same hashes (issues 245, 252). Only the hash is tracked.
+and error sound tables and the actor particle table in the player's own `eboot.bin` by SHA-256
+and stages them as `font-colors.bin`, `error-sounds.bin` and `actor-particles.bin`, which
+`tools/desktop_small_tables.py` and `tools/desktop_game_tables.py` check against the same
+hashes (issues 245, 252). Only the hash is tracked.
 
 - Keep the staging directory outside tracked source. It can contain `CoreTOC.dat`,
   `UI/GameHUDPC.ui`, the console achievement `.achu` and applicable

@@ -2,6 +2,7 @@
 """Author the desktop gameplay tables; inputs are tracked enums and plain PS4 assets only."""
 from __future__ import annotations
 
+import hashlib
 import json
 import re
 import struct
@@ -236,7 +237,19 @@ def _normalize(s):
     return re.sub(r'[^a-z0-9]', '', s.lower())
 
 
-def actor_particles(root):
+# The console's own table (51 rows of attribute, parameter, global SNO, effect tag; little-
+# endian <iiiI), when staged from the player's eboot.bin as actor-particles.bin, checked by this
+# SHA-256; only the hash is kept here. The recipe below misses 7 of the console's effects and
+# adds 7 it doesn't have.
+CONSOLE_ACTOR_PARTICLES_SHA256 = '16e0aa39b752c183398562e7f8ecf03f46f9592b4d79c2f5ab5b34c9f8044410'
+ACTOR_PARTICLES_FILE = 'actor-particles.bin'
+
+
+def actor_particles(root, table=None):
+    if table is not None:
+        if len(table) != 51 * 16 or hashlib.sha256(table).hexdigest() != CONSOLE_ACTOR_PARTICLES_SHA256:
+            raise ValueError('the staged actor particle table is not the console\'s')
+        return ''.join(f'    {{ {a}, {p}, {s}, {t}u }},\n' for a, p, s, t in struct.iter_unpack('<iiiI', table))
     common = root / 'src/X/Common'
     attr = _enum(common / 'Attributes/FastAttribConstantsSwig.h', 'ATTRIBUTE_')
     buff = _enum(common / 'Attributes/FastAttribConstants.h', 'ABT_')
@@ -309,7 +322,9 @@ def controller_map():
 
 def generate(root, assets, *, allow_partial=False):
     """Omit genuinely unavailable files in preview; malformed supplied assets always fail."""
-    tables = {'actor_particles.inc': actor_particles(root), 'button_maps.inc': controller_map()}
+    staged = ACTOR_PARTICLES_FILE in assets.names()
+    tables = {'actor_particles.inc': actor_particles(root, assets.read(ACTOR_PARTICLES_FILE) if staged else None),
+              'button_maps.inc': controller_map()}
     if not allow_partial or any(name.lower().endswith('.achu') for name in assets.names()):
         tables['achievement_events.inc'] = achievements(root, assets)
     if not allow_partial or any(name.lower().endswith('.gam') for name in assets.names('gamebalance/')):
