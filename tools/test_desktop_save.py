@@ -22,11 +22,19 @@ class Attribs(unittest.TestCase):
         partition = rows['partition_attribs.inc'].splitlines()
         hero = rows['hero_attribs.inc'].splitlines()
         self.assertEqual(whole, account + partition)
-        self.assertEqual([len(x) for x in (whole, account, partition, hero)], [23, 10, 13, 27])
-        canonical = ''.join(f'{k:03x}:{v}\n'
-                            for m in (v1.ACCOUNT, v1.PARTITION, v1.HERO) for k, v in sorted(m.items()))
-        self.assertEqual(hashlib.sha256(canonical.encode()).hexdigest(),
+        self.assertEqual([len(x) for x in (whole, account, partition, hero)], [26, 11, 15, 37])
+        # The first desktop v1 rows never change (saves made before issue 254 hold their keys);
+        # issue 254 only appended keys.
+        appended = {0x10b, 0x20e, 0x20f, *range(0x06b, 0x075)}
+        def canonical(only_old):
+            return ''.join(f'{k:03x}:{v}\n' for m in (v1.ACCOUNT, v1.PARTITION, v1.HERO)
+                           for k, v in sorted(m.items()) if not (only_old and k in appended)).encode()
+        self.assertEqual(hashlib.sha256(canonical(True)).hexdigest(),
                          '6be1e0df11b403983333c2f926b5f33fd715c0c64ff8d7748e62ed7800d862d5')
+        self.assertEqual(hashlib.sha256(canonical(False)).hexdigest(), '78f467ff7026590c8585d1f6eca99f2871ff717da6fef9c1fb66255415fc1f45')
+        old_keys = (set(v1.ACCOUNT) | set(v1.PARTITION) | set(v1.HERO)) - appended
+        for k in appended:
+            self.assertGreater(k, max(m for m in old_keys if m & 0xf00 == k & 0xf00))
         keys = set()
         for scope, lines in [(0x100, account), (0x200, partition), (0, hero)]:
             for line in lines:

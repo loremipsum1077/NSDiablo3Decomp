@@ -8,7 +8,7 @@ from tempfile import TemporaryDirectory
 SCHEMA_DIR = "tools/desktop-save-v1"
 
 # FastAttribKey has a 12-bit attribute and a 20-bit parameter. Use distinct
-# wire key spaces: 0x1xx account-wide, 0x2xx partition, 0x050-0x06a hero. ASM_ALL
+# wire key spaces: 0x1xx account-wide, 0x2xx partition, 0x050-0x074 hero. ASM_ALL
 # is the union, not a fourth set of key numbers. Entries are explicitly
 # numbered. Never renumber, recycle a key, or silently change a row's scope.
 ACCOUNT = {
@@ -22,6 +22,8 @@ ACCOUNT = {
     0x108: "LAST_TREASURE_GOBLIN_KILL_TIME",
     0x109: "COSMETIC_PORTRAIT_FRAME",
     0x10a: "LAST_COSMETIC_PET",
+    # Saved by the console too but missing before (issue 254). Appended keys only.
+    0x10b: "AVENGER_BUILDUP_SECS",
 }
 PARTITION = {
     0x201: "SHARED_STASH_SLOTS",
@@ -37,6 +39,9 @@ PARTITION = {
     0x20b: "RECEIVED_SEASONAL_LEGENDARY",
     0x20c: "PLATINUM_LAST_SIGNIFICANT_KILL",
     0x20d: "GOLD",
+    # Saved by the console too but missing before (issue 254).
+    0x20e: "PVP_TOKENS",
+    0x20f: "SEASONAL_LEGENDARY_CHANCE",
 }
 HERO = {
     # UIConsoleHeroCreate seeds the demo with -4016: parameter -1, low 12 bits 80.
@@ -67,6 +72,19 @@ HERO = {
     0x068: "PVP_TEAMDEATHMATCH_GAMES_PLAYED",
     0x069: "ITEM_REST_BONUS_POOL",
     0x06a: "HAS_DROPPED_SPECIAL_LOOT",
+    # Saved by the console too but missing before (issue 254): the skill kit, powers that
+    # persist across games, targeted loot chances, the boosted treasure class, the last special
+    # item time and PvP rank. Appended keys only, so saves made before load unchanged.
+    0x06b: "SKILLKIT",
+    0x06c: "POWER_PERSISTS_ACROSS_GAMES",
+    0x06d: "TARGETED_LEGENDARY_CHANCE",
+    0x06e: "TARGETED_RARE_CHANCE",
+    0x06f: "BOOST_TREASURE_CLASS_INDEX",
+    0x070: "LAST_SPECIAL_ITEM_TIME_LOW",
+    0x071: "LAST_SPECIAL_ITEM_TIME_HIGH",
+    0x072: "PVP_RANK",
+    0x073: "PVP_EXPERIENCE_NEXT_LO",
+    0x074: "PVP_EXPERIENCE_NEXT_HI",
 }
 
 
@@ -75,7 +93,7 @@ def attribute_includes(root):
     enums = (root / "src/X/Common/Attributes/FastAttribConstantsSwig.h").read_text()
     known = set(re.findall(r"^\s*ATTRIBUTE_(\w+)\s*=\s*\d+,", enums, re.M))
     seen = set()
-    for prefix, size, rows in [(1, 10, ACCOUNT), (2, 13, PARTITION), (0, 27, HERO)]:
+    for prefix, size, rows in [(1, 11, ACCOUNT), (2, 15, PARTITION), (0, 37, HERO)]:
         if len(rows) != size or any(k >> 8 != prefix or not k & 255 for k in rows):
             raise ValueError("desktop v1 save-key space or source array capacity changed")
         for name in rows.values():

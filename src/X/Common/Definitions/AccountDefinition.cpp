@@ -99,19 +99,19 @@ void AccountGroupDef::GetDefaultData(void * ptDefaultDef) const
 }
 
 // line 261. Rows read from the original image (0x7100e53ed4, 0x7100e53f7c, 0x7100e53fcc).
-static const SavedAttribDef cgarAccountSaveAttribsDefs[23] = {
+static const SavedAttribDef cgarAccountSaveAttribsDefs[] = {
 #include "../generated-game-data/account_attribs.inc"
 #line 124
 };
 
 // line 288
-static const SavedAttribDef cgarAccountSaveAttribsDefs_AccountWide[10] = {
+static const SavedAttribDef cgarAccountSaveAttribsDefs_AccountWide[] = {
 #include "../generated-game-data/account_wide_attribs.inc"
 #line 138
 };
 
 // line 303
-static const SavedAttribDef cgarAccountSaveAttribsDefs_PartitionOnly[13] = {
+static const SavedAttribDef cgarAccountSaveAttribsDefs_PartitionOnly[] = {
 #include "../generated-game-data/partition_attribs.inc"
 #line 153
 };

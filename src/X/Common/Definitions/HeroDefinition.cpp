@@ -329,7 +329,7 @@ void HeroDisposeForApp()
 
 // line 480 (the DWARF does not record its line; it sits before the helpers that use it).
 // Rows read from the original image (0x7100e54c10).
-static const SavedAttribDef cgarHeroSaveAttribsDefs[27] = {
+static const SavedAttribDef cgarHeroSaveAttribsDefs[] = {
 #include "../generated-game-data/hero_attribs.inc"
 #line 360
 };
