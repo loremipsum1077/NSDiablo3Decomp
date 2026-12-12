@@ -1240,10 +1240,11 @@ void PlayerRemoved(Player * ptPlayer, BOOL bPlayerWasDeleted)
     if (dwOldFlags & ((1 << ESF_ACCEPTED) | (1 << ESF_PENDING_ACCEPT) | (1 << ESF_CONTINUE_WITHOUT)))
     {
 
-        ptPlayer->dwSetDungeonFlags = (1 << ESF_PENDING_ACCEPT);
+        const uint32 dwPending = (1 << ESF_PENDING_ACCEPT);
+        ptPlayer->dwSetDungeonFlags = dwPending;
 
         BOOL bContinue = (pState->dwFlags >> FLAG_PROMPT_CONTINUE_WITHOUT) & 1;
-        ptPlayer->dwSetDungeonFlags |= (bContinue << ESF_CONTINUE_WITHOUT);
+        ptPlayer->dwSetDungeonFlags = bContinue ? (dwPending | (1 << ESF_CONTINUE_WITHOUT)) : dwPending;
 
         if (bContinue)
         {
