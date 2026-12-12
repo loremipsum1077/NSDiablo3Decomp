@@ -2725,8 +2725,11 @@ void UIText::SetSelection(const int32 nSelectionBegin, const int32 nSelectionEnd
             const FormattedTextDelta * pDelta = m_tText.m_arTextDeltas[nHyperlinkIndex];
             m_nSelectionBegin = pDelta->nFormattedTextIndex;
         }
+    }
 
-        nHyperlinkIndex = IsInHyperlink(m_nSelectionEnd, FALSE, TRUE);
+    if (((m_uTCFlags >> UITCF_HYPERLINKAWARE_BIT) & 1) && nBegin != nEnd)
+    {
+        int32 nHyperlinkIndex = IsInHyperlink(m_nSelectionEnd, FALSE, TRUE);
         if (nHyperlinkIndex != -1)
         {
 
