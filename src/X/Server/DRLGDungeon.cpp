@@ -7126,10 +7126,10 @@ void DRLGDungeonGenerator::CmdAddCustomTile(
         if (m_bUseEdgeTypes)
         {
             uint32 dwAdjacencyMask = DRLG_TILE_NSEW;
-            if (ptTileInfo->tCustomTileInfo.pointAnchor.x <= 0) dwAdjacencyMask &= ~DRLG_TILE_N;
+            if (!(ptTileInfo->tCustomTileInfo.pointAnchor.x > 0)) dwAdjacencyMask &= ~DRLG_TILE_N;
             if (ptTileInfo->tCustomTileInfo.pointAnchor.x >= ptTileInfo->tCustomTileInfo.nSizeX - 1) dwAdjacencyMask &= ~DRLG_TILE_S;
             if (ptTileInfo->tCustomTileInfo.pointAnchor.y >= ptTileInfo->tCustomTileInfo.nSizeY - 1) dwAdjacencyMask &= ~DRLG_TILE_E;
-            if (ptTileInfo->tCustomTileInfo.pointAnchor.y <= 0) dwAdjacencyMask &= ~DRLG_TILE_W;
+            if (!(ptTileInfo->tCustomTileInfo.pointAnchor.y > 0)) dwAdjacencyMask &= ~DRLG_TILE_W;
 
             FinalizeEdgeTypes(ptTile, dwAdjacencyMask, NULL);
         }
