@@ -437,7 +437,7 @@ JobManager::Job JobManager::PopJob()
 
     Job job;
 
-    do
+    while (!job.pFcn)
     {
 
         int32 nPoppingIndex = m_nPoppingIndex;
@@ -461,7 +461,6 @@ JobManager::Job JobManager::PopJob()
             job = Job();
         }
     }
-    while (!job.pFcn);
 
     return job;
 }
