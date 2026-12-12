@@ -84,7 +84,8 @@ extern UIID unk_7101862568;  // UIGlobals.cpp: "Root.NormalLayer.DarkAlchemyUI_m
 // Unit globals (2.7.7). 0x71017e55d0 is set to -1 by the unit's static initializer 0x710017b020.
 static int32 unk_71017e55d0 = -1;  // 0x71017e55d0: controller index the screen was opened for
 static int32 unk_71017e55d4;  // 0x71017e55d4: selected node
-static BOOL unk_71017e55e0;  // 0x71017e55e0: keep the node selection when closing
+// The close callback reads the full BOOL, not a private one-bit flag.
+__attribute__((visibility("hidden"))) BOOL g_darkAlchemyKeepSelection;  // 0x71017e55e0
 static ACDID unk_710109d4f8 = ACDID_INVALID;  // 0x710109d4f8 (.data)
 
 extern "C" void sub_7100179f60();
@@ -244,7 +245,7 @@ extern "C" void sub_7100178a00()
 }
 
 // Probably: open the Dark Alchemy screen and select the first locked node.
-// NON_MATCHING: Node construction and unit-global addressing leave the body eight bytes larger.
+// NON_MATCHING: Node construction and unit-global addressing differ.
 extern "C" void sub_7100178a10(int32 controller)
 {
     SoundManager::PlaySound(GlobalSNOGet(GLOBALSNO_SOUND_PANEL_GENERIC_OPEN), cgtPSODefaults);
@@ -282,7 +283,7 @@ extern "C" void sub_7100178a10(int32 controller)
     {
         CRefString title = StringListFetch("UIDarkAlchemy:DarkAlchemyTitle");
         UI_GetTextFromID(unk_7101862578).SetText(title, FALSE);
-        if (!unk_71017e55e0)
+        if (!g_darkAlchemyKeepSelection)
         {
             unk_71017e55d4 = 0;
             const ActorCommonData * actor = ACDTryToGet(PlayerGetByControllerIndex(unk_71017e55d0)->idPlayerACD);
@@ -299,7 +300,7 @@ extern "C" void sub_7100178a10(int32 controller)
         unk_71017e55d8 = Blizzard::Time::Milliseconds();
         sub_7100179f60();
     }
-    unk_71017e55e0 = FALSE;
+    g_darkAlchemyKeepSelection = FALSE;
     ::Console::Screens::GetActionManager().SetActionsDirtyFlag(TRUE);
     for (uint32 i = 0; i < 30; ++i)
     {
@@ -310,11 +311,10 @@ extern "C" void sub_7100178a10(int32 controller)
 }
 
 // Probably: UIDarkAlchemy::Console close callback of the screen set (paired with the open callback sub_7100178a10).
-// NON_MATCHING: Clang narrows the saved selection flag to a byte. The target tests a word.
 extern "C" void sub_71001794e0(int32 nControllerIndex)
 {
     UI_GetWindowFromID(unk_7101862568).SetActive(FALSE);
-    if (!unk_71017e55e0)
+    if (!g_darkAlchemyKeepSelection)
     {
         unk_71017e55d4 = 0;
         unk_710109d4f8 = ACDID_INVALID;
@@ -485,7 +485,7 @@ extern "C" void sub_710017a100(const ActorCommonData * item, const ActorCommonDa
 }
 
 // "DarkAlchemyUI_OnButton1" in the UI event table.
-// NON_MATCHING: The saved selection flag is narrowed to a byte and the two selection indices use different data addressing.
+// NON_MATCHING: The two selection indices use different data addressing.
 extern "C" void DarkAlchemyUI_OnButton1(const UIID &, int32 controller)
 {
     if (!UI_TestID(unk_7101862568) || !UI_GetWindowFromID(unk_7101862568).IsActive())
@@ -527,7 +527,7 @@ extern "C" void DarkAlchemyUI_OnButton1(const UIID &, int32 controller)
         sub_710016a990(2);
     if (sub_71004b8330(*actor) == 22)
         sub_710016a990(26);
-    unk_71017e55e0 = TRUE;
+    g_darkAlchemyKeepSelection = TRUE;
     ::Console::Screens::OpenToScreen(32, FALSE, controller, FALSE);
 }
 
@@ -543,12 +543,12 @@ extern "C" void sub_710017a510(const UIID & id, const int32 nControllerIndex)
 }
 
 // Probably: restore the altar after the inventory selection screen closes.
-// NON_MATCHING: Clang tests the narrowed selection flag and addresses the controller separately.
+// NON_MATCHING: The controller and selection flag use different base addresses.
 extern "C" void sub_710017a580(uint32)
 {
-    if (unk_71017e55e0)
+    if (g_darkAlchemyKeepSelection)
     {
-        unk_71017e55e0 = FALSE;
+        g_darkAlchemyKeepSelection = FALSE;
         ::Console::Screens::OpenToScreen(31, FALSE, unk_71017e55d0, FALSE);
     }
 }
