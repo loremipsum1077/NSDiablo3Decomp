@@ -143,14 +143,14 @@ extern "C" BOOL sub_7100191c80(LeaderboardKeyAndPartition &key, int32 index, uin
     return id != LB_NONE;
 }
 
-// NON_MATCHING: The map lookup and index load are scheduled in a different order.
 extern "C" BOOL sub_71001918d0(LeaderboardKeyAndPartition &key, int32 index, BOOL hardcore,
                                 BOOL solo, BOOL previous)
 {
     if (unk_17e5bf0.empty())
         sub_7100192390();
     unk_191aa0 entry = unk_17e5bf0[index];
-    return sub_7100191c80(key, index, entry.unk_15c, hardcore, solo, previous);
+    const uint32 filter = entry.unk_15c;
+    return sub_7100191c80(key, index, filter, hardcore, solo, previous);
 }
 
 // NON_MATCHING: The category range test and stack slots differ in the filter label update.
