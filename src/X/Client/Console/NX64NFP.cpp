@@ -31,11 +31,12 @@ namespace Console {
 namespace NFP {
 
 
-uint32 s_nNFPScanningSeconds;
-uint32 s_nNFPDefaultCooldownMinutes;
-uint32 s_nNFPGoblinCooldownMinutes;
-uint32 s_nNFPPauseDelayFrames;
-uint32 s_nNFPDefaultDemonSpawnDelay;
+// Initial values from the Switch program's .data (they are not zero there).
+uint32 s_nNFPScanningSeconds = 60;
+uint32 s_nNFPDefaultCooldownMinutes = 1320;
+uint32 s_nNFPGoblinCooldownMinutes = 1320;
+uint32 s_nNFPPauseDelayFrames = 6;
+uint32 s_nNFPDefaultDemonSpawnDelay = 45;
 // DWARF NX64NFP.cpp:2753; needed by the real scan-failure callers below.
 void OnNFPScanFailed(ApplicationData & tData, GameErrorData & tError);
 
