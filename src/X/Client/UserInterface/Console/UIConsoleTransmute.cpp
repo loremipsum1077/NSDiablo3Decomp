@@ -52,7 +52,7 @@ BOOL ItemCrafting_TransmuteIsValidIngredientInput(const TransmuteRecipeIngredien
 BOOL ItemPlayerHasExtractedLegendaryPower(const Player & tPlayer, GBID gbidItem);  // X/Common/Items.cpp:10795
 int32 ItemGetNumberOfItemsInSameSet(const GBID gbid);  // X/Common/Items.cpp:9404
 uint32 ItemGetRequiredAugmentJewelRankByGBID(GBID gbidAncientItem);  // X/Common/Items.cpp:11015
-extern const SymbolicEntry gTransmuteRecipeIngredientTypes[17];  // X/Common/SNO/SymbolicValue.cpp:2907
+extern const SymbolicEntry gTransmuteRecipeIngredientTypes[20];  // X/Common/SNO/SymbolicValue.cpp:2907
 #include "ConsoleModalNotificationManager.h"
 // X/Client/UserInterface/Interface/UITransmuteRecipesCommon.h:28-52 (header not in src yet); the constructor body is inferred: its inlined instance only zeroes the vector (header line 52)
 namespace UITransmuteRecipes { struct IngredientCount { GBID gbidItem; int32 nCount; IngredientCount(); }; struct CanCompleteCallbackData { ActorCommonData * ptACDPlayer; const TransmuteRecipeIngredient * ptIngredient; blz::vector<IngredientCount, blz::allocator<IngredientCount> > arIngredientCounts; int32 nSpecificGBIDCount; BOOL bCanComplete; CanCompleteCallbackData() {} };
