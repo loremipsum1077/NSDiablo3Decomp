@@ -60,7 +60,8 @@ static void sApplyWind(
 
 
 
-        float flPressureFactor = flWindSpeed * flWindSpeed * (tInputParams.flWindFactor * (0.5f * cflAirDensity) * cflFudgeFactor);
+        const float flWindCoefficient = tInputParams.flWindFactor * (0.5f * cflAirDensity) * cflFudgeFactor;
+        float flPressureFactor = flWindSpeed * flWindSpeed * flWindCoefficient;
         Vector3D wvWindImpulse = wvWindDir * (flPressureFactor * flDeltaTime);
 
         float flAbsDot = Math::Abs(Vector3D::DotProduct(wvWindDir, ptFace->wvNormal));
@@ -378,7 +379,7 @@ static void sApplyConstraints(
 
         pv2->wp.x -= wvDelta.x * flScale2;
         pv2->wp.y -= wvDelta.y * flScale2;
-        pv2->wp.z -= wvDelta.z * flScale2;
+        pv2->wp.z = pv2->wp.z - wvDelta.z * flScale2;
     }
 
 
@@ -460,7 +461,6 @@ static void sApplyConstraints(
 
 
 
-// NON_MATCHING: 2972 bytes both, 8 insns differ: scheduling only (sApplyWind 63 flPressureFactor product order; pv2->wp.z load hoisted above the x/y stp at 381). Distance-loop updates are per component on 375-381 (original rows).
 void ClothUpdate(
     const ClothUpdateInputParams & tInputParams,
     ClothUpdateInputOutputParams & tInputOutputParams,
