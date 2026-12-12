@@ -202,7 +202,7 @@ RGBAColor GetPlayerColor(const int32 nPlayerIndex);
 
 
 
-// NON_MATCHING: 732/732 bytes; two PinWrap compare/select instructions differ in inherited GetPlayerColor; restored fallback count, no header variants.
+
 CRefString PlayerGetDecoratedPlayerNum(
     const int32 nControllerIndex)
 {
@@ -361,12 +361,13 @@ CRefString DisplayPartyOnlineState(::Console::Online::PartyOnlineState eState, B
 
 
 
-
-
-
-
-
-
+// Wrap negative indices before using remainder: a negative dividend can give a negative slot.
+inline int32 WrapPlayerIndexBelow(int32 nIndex, int32 nMin, int32 nEnd)
+{
+    while (nIndex < nMin)
+        nIndex = nIndex + nEnd - nMin;
+    return nIndex;
+}
 
 RGBAColor GetPlayerColor(const int32 nPlayerIndex)
 {
@@ -377,7 +378,9 @@ RGBAColor GetPlayerColor(const int32 nPlayerIndex)
         RGBAColor(0x00, 0xff, 0x00),
         RGBAColor(0xe6, 0x00, 0xff),
     };
-    int32 nIndex = Math::PinWrap(nPlayerIndex, 0, 4);
+    int32 nIndex = WrapPlayerIndexBelow(nPlayerIndex, 0, 4);
+    if (nIndex >= 4)
+        nIndex %= 4;
     return arColors[nIndex];
 }
 
