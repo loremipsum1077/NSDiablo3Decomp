@@ -1043,8 +1043,8 @@ const SymbolicEntry gTransmuteRecipeActionTypes[21] = {
 };
 
 // line 2907
-extern const SymbolicEntry gTransmuteRecipeIngredientTypes[17];
-const SymbolicEntry gTransmuteRecipeIngredientTypes[17] = {
+extern const SymbolicEntry gTransmuteRecipeIngredientTypes[20];
+const SymbolicEntry gTransmuteRecipeIngredientTypes[20] = {
     { TRIT_ANY, "[ANY]" },
     { TRIT_LEGENDARY, "[LEGENDARY ITEM]" },
     { TRIT_LEGENDARY_WITH_POWER, "[LEGENDARY ITEM POWER]" },
@@ -1061,6 +1061,9 @@ const SymbolicEntry gTransmuteRecipeIngredientTypes[17] = {
     { TRIT_ANCIENT, "[ANCIENT]" },
     { TRIT_MAX_RANK_STANDARD_GEM, "[MAX RANK STANDARD GEM]" },
     { TRIT_BLACKROCK_PAGE, "[BLACKROCK LEDGER]" },
+    { 17, "[NEXT MINIMUM ANCIENT RANK]" },  // 2.7.7: the next three, read from the binary's table (issue 332)
+    { 18, "[NEXT REQUIRED ANCIENT RANK]" },
+    { 19, "[SWARM RIFT KEY]" },
     { 0, NULL },
 };
 
