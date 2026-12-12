@@ -44,9 +44,9 @@ UIControlGroup::~UIControlGroup()
 
 UIID UIControlGroup::HitTestChildren(const IVector2D & pt) const
 {
-    for (int32 i = m_listChildren.size(); i > 0; --i)
+    for (int32 i = m_listChildren.size(); i-- > 0;)
     {
-        UIControl & tControlChild = *m_listChildren[i - 1].ptControl;
+        UIControl & tControlChild = *m_listChildren[i].ptControl;
         UIID idRetval = tControlChild.HitTest(pt);
         if (idRetval != GetUIIDNone())
         {
@@ -59,9 +59,9 @@ UIID UIControlGroup::HitTestChildren(const IVector2D & pt) const
 
 UIID UIControlGroup::HitTestChildrenForTooltips(const IVector2D & pt, BOOL & bContinueTesting) const
 {
-    for (int32 i = m_listChildren.size(); i > 0; --i)
+    for (int32 i = m_listChildren.size(); i-- > 0;)
     {
-        UIControl & tControlChild = *m_listChildren[i - 1].ptControl;
+        UIControl & tControlChild = *m_listChildren[i].ptControl;
         UIID idRetval = tControlChild.HitTestForTooltips(pt, bContinueTesting);
         if (idRetval != GetUIIDNone() || !bContinueTesting)
         {
