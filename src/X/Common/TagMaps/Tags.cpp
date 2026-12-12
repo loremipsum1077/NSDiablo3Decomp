@@ -1898,10 +1898,10 @@ inline void StringFormula::DisposeFormula()
 
 
 
-// NON_MATCHING: clang schedules the zero store at +0x40 after the paired zero stores.
 StringFormulaDefault::StringFormulaDefault(LPCSTR szFormulaString)
 {
     bCompiled = FALSE;
+    tFormula.pbFormula = NULL;
     tFormula.szFormulaString = (char *)szFormulaString;
     tFormula.serFormulaString.dwSize = strlen(szFormulaString) + 1;
     SigmaMemoryClear(arFormula, sizeof(arFormula));
