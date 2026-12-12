@@ -1916,7 +1916,7 @@ static BOOL sSweptPoint3DAndNavMesh(const Vector3D& wpStart, const Vector3D& wpE
 
 
 
-            if (!(tSquare.dwSquareFlags & (1 << CELL_STATIC_SUBSCENE)))
+            if (((tSquare.dwSquareFlags >> CELL_STATIC_SUBSCENE) & 1u) == 0)
             {
                 if ((!(tSquare.dwSquareFlags & uOneRequiredFlags) ||
                      (tSquare.dwSquareFlags & uPreventFlags)) && !bIgnoreFlags)
@@ -2030,7 +2030,7 @@ static BOOL sSweptPoint3DAndNavMesh(const Vector3D& wpStart, const Vector3D& wpE
 }
 
 
-// NON_MATCHING: missing: how the original reaches the protected NavZoneInstance::ptSceneDef at 1846 (it loads +0x60 inline; GetSceneDef is declared but no CU has a body or inlined record, and the DWARF records no friend), so GetSceneDef is an invented inline getter in NavZone.h (out of line it was 2524 vs 2556 bytes). With it this is 3/639 insns off: the 1919 CELL_STATIC_SUBSCENE test is lsr + tbnz w8,#5 vs the original tbnz x0,#37.
+// The original reaches the protected NavZoneInstance::ptSceneDef at 1846 (it loads +0x60 inline; GetSceneDef is declared but no CU has a body or inlined record, and the DWARF records no friend), so GetSceneDef is an invented inline getter in NavZone.h (out of line it was 2524 vs 2556 bytes).
 static BOOL sSweptPoint3DAndNavZone(
     const NavZoneInstance* ptZoneInstance,
     const Vector3D& wpStart,
