@@ -536,17 +536,16 @@ static ScriptEventDescription sgScriptEventDescriptions[NUM_SCRIPT_EVENTS] = {
 
 static void sActivateListenerForScriptInstance(ScriptEventListenerDefinition *, ScriptInstanceID);
 
-// NON_MATCHING: bounded 2.7.7 lookup is unrolled in callers instead of the target scalar loop.
 ScriptEventDescription *ScriptEventGetDescription(ScriptEventType eEventType)
 {
     ScriptEventDescription *ptDescription = NULL;
-    int32 i = 0;
-    do
+    int32 bFound = false;
+    for (int32 i = 0; i < NUM_SCRIPT_EVENTS && !bFound; ++i)
     {
-        if (sgScriptEventDescriptions[i].eEventType == eEventType)
+        bFound = sgScriptEventDescriptions[i].eEventType == eEventType;
+        if (bFound)
             ptDescription = &sgScriptEventDescriptions[i];
-        ++i;
-    } while (i < NUM_SCRIPT_EVENTS && !ptDescription);
+    }
     return ptDescription;
 }
 
@@ -1395,7 +1394,6 @@ static void sScriptAddEventHandler(ScriptID idScript, LPCSTR szFuncName, ScriptE
     ++nNumEventHandlers;
 }
 
-// NON_MATCHING: bounded description lookup is unrolled; stack slots and register allocation differ.
 int32 ScriptEventInitializeForConductorPhase(ConductorInstance &tConductor, int32 nPhase)
 {
     int nNumEventHandlers = 0;
@@ -1433,7 +1431,6 @@ int32 ScriptEventInitializeForConductorPhase(ConductorInstance &tConductor, int3
     return nNumEventHandlers;
 }
 
-// NON_MATCHING: bounded description lookup is unrolled; stack slots and register allocation differ.
 int32 ScriptEventInitializeForState(SNO snoScript, ScriptID idScript, lua_State *ptLuaState,
                                     ScriptEventListenerDefinitionID *arEventHandlers, int32 nMaxEventHandlers)
 {
