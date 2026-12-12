@@ -1264,30 +1264,26 @@ void SpawnBrainUpdate(
 	{
 		SpawnerTriggerType eType = (SpawnerTriggerType)ActorGetInheritedTagMapValueInt(ptActorSpawner, TAG_ACTOR_SPAWN_TRIGGER_TYPE, TAG_MARKER_SPAWN_TRIGGER_TYPE);
 
-		BOOL bSpawn = FALSE;
         switch (eType)
         {
         case 1:  // no enumerator names in src or the DWARF (SymbolicValue.cpp gSpawnerTriggerTypes): awareness scan
-            bSpawn = sSpawnActorScan(idActor);
+            if (!sSpawnActorScan(idActor))
+                return;
             break;
 
-
-
-
-
-
         case 0:  // proximity shape
-            bSpawn = sSpawnCheckShape(idActor);
+            if (!sSpawnCheckShape(idActor))
+                return;
             break;
 
         case 2:  // immediate
-            bSpawn = TRUE;
             break;
+
+        default:
+            return;
         }
 
-        if (!bSpawn)
-            return;
-		sSpawnTrigger(idActor);
+        sSpawnTrigger(idActor);
 	}
 
 
