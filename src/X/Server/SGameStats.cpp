@@ -1389,18 +1389,18 @@ static inline void sTimedEventStart(StatTimedEventMap * pStatTimedEventMap, Stat
 {
     StatCounterKey tKey(eType, nParam0, nParam1);
     StatTimedEventData tData;
-    tData.dwRunningTotal = 0;
-    pStatTimedEventMap->Lookup(tKey, tData);
-    tData.dwStart = GameGetServerTime();
+    if (pStatTimedEventMap->Lookup(tKey, tData))
+    {
+        tData.dwStart = GameGetServerTime();
+    }
+    else
+    {
+        tData.dwRunningTotal = 0;
+        tData.dwStart = GameGetServerTime();
+    }
     tData.bReportIfUnfinished = bReportIfUnfinished;
     pStatTimedEventMap->SetAt_Tracked(tKey, tData);
 }
-
-
-
-
-
-
 
 
 
