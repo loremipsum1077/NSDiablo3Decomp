@@ -335,9 +335,9 @@ static BOOL sDuneDervish_ReflectEffect(PowerAPIBuffInstance * ptBuff, ImpactData
 
 {
 
-    PowerID idPower = ptBuff->idPower;
-
     ACDID idACDTarget = ptImpact->idACDProjectile;
+
+    PowerID idPower = ptBuff->idPower;
 
     ActorCommonData * ptACDCenter = PowerGetOwner(idPower);
     ActorCommonData * ptACDTarget = ACDTryToGet(idACDTarget);
