@@ -12370,18 +12370,16 @@ BOOL SPlayerFindValidWalkableSpotNearPlayer(
 
 
 
-// NON_MATCHING: The session scan differs in register allocation and load scheduling.
 void SPlayerRestoreBuffs(
     Player & tPlayer)
 {
     ServerPlayerGlobals * ptServerPlayerGlobals = SGameManager::GameGet().ptServerPlayerGlobals;
 
-    uint32 dwLastPlayedAmount = tPlayer.tHeroStateData.tSavedData.uSecondsPlayed;
     for (size_t i = 0; i < ptServerPlayerGlobals->tPreviousSessions.Count(); i++)
     {
         SessionTrackedData & tData = ptServerPlayerGlobals->tPreviousSessions[i];
         if (tData.uHeroId == tPlayer.uHeroId &&
-            tData.dwLastPlayedAmount == dwLastPlayedAmount)
+            tData.dwLastPlayedAmount == tPlayer.tHeroStateData.tSavedData.uSecondsPlayed)
         {
             SNO snoNephalemBuffPower = GlobalSNOGet(GLOBALSNO_POWERS_KILLELITEPACK);
 
