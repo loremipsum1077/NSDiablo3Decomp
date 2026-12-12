@@ -661,7 +661,7 @@ static void sMonsterAffixesPick(
 
 
 
-// NON_MATCHING: The last two affix-weight stores in the shift loop are scheduled in the opposite order.
+
 int32 MonsterGetNumberOfRandomAffixes(
     int32 nLevel,
     int32 nFixedAffixes)
@@ -676,12 +676,12 @@ int32 MonsterGetNumberOfRandomAffixes(
     // the shift has no line rows of its own (unrolled into line 676); one slot per fixed affix
     for (int32 x = 0; x < nFixedAffixes; x++)
     {
-        flAffixWeights[0] = flAffixWeights[1];
-        flAffixWeights[1] = flAffixWeights[2];
-        flAffixWeights[2] = flAffixWeights[3];
-        flAffixWeights[3] = 0.0f;
+        for (int32 i = 0; i < NUM_AFFIX_WEIGHTS - 1; ++i)
+        {
+            flAffixWeights[i] = flAffixWeights[i + 1];
+        }
+        flAffixWeights[NUM_AFFIX_WEIGHTS - 1] = 0.0f;
     }
-
 
 
     float flWeightTotal = 0.0f;
