@@ -1754,8 +1754,8 @@ static uint32 sGetFlagsFromLocation(
 
     uint32 dwOffset = (pointPixel.x * tMapScene.nExploredDataWidth + pointPixel.y) * EXPLORED_BITS_DEPTH;
     uint32 dwByte = dwOffset / 8;
-    uint32 dwFraction = 8 - EXPLORED_BITS_DEPTH - (dwOffset - dwByte * 8);
     uint8 dwExploredByte = tMapScene.pExploredData->pBits[dwByte];
+    uint32 dwFraction = 8 - EXPLORED_BITS_DEPTH - (dwOffset - dwByte * 8);
     return dwExploredByte >> dwFraction;
 }
 
@@ -2974,7 +2974,7 @@ void UIMinimap::DrawTrickleMarkers(
     }
 }
 
-// NON_MATCHING: 5/391 insns; in the inlined sGetFlagsFromLocation the original computes dwOffset>>2 before the constant 6 for dwFraction (orr/lsr order); 7 variants of the shift/fraction expressions tried.
+
 void UIMinimap::sDrawListMarkers(
     float flZ,
     SWorldID idSCurrentWorld,
