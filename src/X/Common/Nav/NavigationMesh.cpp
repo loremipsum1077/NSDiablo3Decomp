@@ -3436,8 +3436,8 @@ BOOL NavMeshSearchForLocation(const WorldPlace & placeStart, const PassabilitySe
 
 
     float flRadius;
-    uint32 uDynamicFlagsNoOverlap;
     uint16 uStaticOneRequiredFlags;
+    uint32 uDynamicFlagsNoOverlap;
 
 
 
