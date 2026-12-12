@@ -2334,7 +2334,6 @@ void sRActorAnimationChangeAnimTreeLocomotionSet(
 }
 
 
-// NON_MATCHING: 1704 both; scheduling only: the fmul for flWalkOutroVelocityThreshold (line 2432) is placed before the line-2436 compare instead of after the IS_ALIVE store. Fixed so far: ptACD if-blocks (2448/2483/2547), !bArchonForm && bIsAlive order (2436/2538), (x < thr) || bOutroPlayed (2510/2523), AIM_BLEND before AIM_YAW (2400).
 void RActorAnimationUpdateAnimTreeState(
     RActor & tRActor,
     float flSpeed,
@@ -2428,12 +2427,13 @@ void RActorAnimationUpdateAnimTreeState(
     ptAnimTreeControl->tParam[ACP_IS_ALIVE].nValue = bIsAlive;
 
 
+    const bool bCanPlayLocomotionTransitions = !bArchonForm && bIsAlive;
     float flRunOutroVelocityThreshold = (ptAnimTreeControl->tParam[ACP_WALK_SPEED].flValue + ptAnimTreeControl->tParam[ACP_RUN_SPEED].flValue) * 0.5f;
     float flWalkOutroVelocityThreshold = ptAnimTreeControl->tParam[ACP_WALK_SPEED].flValue * 0.25f;
     const float OUTRO_TIMER_LENGTH_SEC = 0.2f;
     BOOL bOutroPlayed = FALSE;
 
-    if (!bArchonForm && bIsAlive)
+    if (bCanPlayLocomotionTransitions)
     {
         if ((ptAnimTreeControl->tParam[ACP_FORWARD_SPEED].flValue < flRunOutroVelocityThreshold) &&
             (ptAnimTreeControl->flRunOutroTimer < 0.0f))
@@ -2535,7 +2535,7 @@ void RActorAnimationUpdateAnimTreeState(
 
     // DWARF records bTurn180Played; initialization and successful-play assignment are inferred dead stores.
     BOOL bTurn180Played = FALSE;
-    if (!bArchonForm && bIsAlive && bTurn180Trigger)
+    if (bCanPlayLocomotionTransitions && bTurn180Trigger)
     {
         uint32 dwFullTurnLayerHash = RActorGetAnimTreeLayerHash(ANIM_LAYER_FULL_TURN);
 
