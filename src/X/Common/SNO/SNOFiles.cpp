@@ -759,23 +759,22 @@ void SNOElementList::SetGlobalCount(uint32 dwGlobalCount)
 // LINKER-REMOVED: DWARF size 0xcc, ours 0xd8 (unchanged by this layout); address-0 rows put the pos/fInDynElements stores at 766:27/767:38 (12-space indent, inside the ptElement test) and pos = NULL at 797.
 SNOElement * SNOElementList::Iterate(SNOElementIterator & tIterator)
 {
+    BOOL fDynamic = tIterator.fInDynElements;
     if (tIterator.pos == NULL)
     {
         if (tIterator.ptElement == NULL)
         {
             tIterator.pos = (POS)1;
-            tIterator.fInDynElements = FALSE;
+            tIterator.fInDynElements = fDynamic = FALSE;
         }
         else
         {
             return NULL;
         }
     }
+    SNOElement * ptElement = &atList[(uintptr)tIterator.pos - 1];
 
-    tIterator.ptElement = &atList[(uintptr)tIterator.pos - 1];
-
-
-    if (!tIterator.fInDynElements)
+    if (!fDynamic)
     {
         BOOL fFound = FALSE;
         if ((uintptr)tIterator.pos - 1 < dwMaxUsedSlot)
@@ -804,8 +803,9 @@ SNOElement * SNOElementList::Iterate(SNOElementIterator & tIterator)
     }
     else
     {
-        tIterator.ptElement = &tList.GetNext(tIterator.pos);
+        ptElement = &tList.GetNext(tIterator.pos);
     }
+    tIterator.ptElement = ptElement;
     return tIterator.ptElement;
 }
 
@@ -3423,7 +3423,7 @@ static void sFileTableInitialize()
 
 
 
-// NON_MATCHING: 4/137; same code, but fInDynElements and ptElement of the iterator are zeroed in the opposite order (header phi order, as in SNOFileEnumerate)
+
 void SNOFilesCloseAll()
 
 {
@@ -6061,7 +6061,7 @@ static BOOL sSNOFileCheckCriteria(
 
 
 
-// NON_MATCHING: 14/380; same code, but the three iterator fields (pos, fInDynElements, ptElement) are zeroed/merged in the opposite order at each loop copy (header phi order)
+
 int32 SNOFileEnumerate(
     SNOFileInfo & tCriteria,
     PooledSNONameList * ptList,
