@@ -4444,8 +4444,8 @@ static BOOL sACDInventorySwap(ActorCommonData & tACDItem0, InventoryLocation & t
     BOOL fItem1IsLarge = ItemIsLargeSlotItem(tACDItem1.hGB.gbid);
 
 
-    if (tInvLocOld0.eSlot == tInvLocOld1.eSlot && fItem0IsLarge != fItem1IsLarge &&
-        tInvLocOld0.pt.x == tInvLocOld1.pt.x)
+    if (tInvLocOld0.eSlot == tInvLocOld1.eSlot && tInvLocOld0.pt.x == tInvLocOld1.pt.x &&
+        fItem0IsLarge != fItem1IsLarge)
     {
 
 
@@ -7404,7 +7404,7 @@ static BOOL sStackItems(ActorCommonData & tACDSrcItem, ActorCommonData & tACDDes
 
 
 
-// NON_MATCHING: In the inlined swap at +0x11c, clang tests the item sizes before the inventory slots.
+
 static BOOL sSSwapItem(
     ActorCommonData & tACDSrc,
     ActorCommonData & tACDDest,
