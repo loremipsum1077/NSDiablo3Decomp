@@ -2197,7 +2197,8 @@ BOOL PlayerSkillsGlobals::CanAssignRune(const RuneEntry * ptRune) const  // line
         return FALSE;
     }
     if (GameIsWeeklyChallenge()) {
-        const SNO snoSkill = GetSkill(m_nCurrentlyViewedSkillSlot, m_nSelectedSkillIndex).snoPower;
+        const int32 nSkillIndex = m_nSelectedSkillIndex;
+        const SNO snoSkill = GetSkill(m_nCurrentlyViewedSkillSlot, nSkillIndex).snoPower;
         if (ptRune->eRuneType != ChallengeRift::GetRuneTypeForSkill(snoSkill)) {
             return FALSE;
         }
