@@ -362,7 +362,6 @@ void OnClose(const UIID & id, const int32 nControllerIndex)
 extern "C" void sub_710018df60();
 extern "C" void sub_710018e020();
 
-// NON_MATCHING: Four instructions use different registers for the UIID comparison.
 void OnButton3(const UIID & id, const int32 nControllerIndex)
 {
     if (sgtUILeaderboardData.eUINavigationState == UISTATE_FILTERS_NAVIGATION)
@@ -379,8 +378,9 @@ void OnButton3(const UIID & id, const int32 nControllerIndex)
         sgtUILeaderboardData.unk_b8 = !sgtUILeaderboardData.unk_b8;
         UIID control = sgtUILeaderboardData.tRingUI.GetSelectedControlID();
         sub_710018e020();
-        if (sgtUILeaderboardData.unk_b8 && (unk_7101860968 == control ||
-            unk_7101860970 == control || unk_7101860978 == control))
+        const uint64 selectedHash = control.nIDHash;
+        if (sgtUILeaderboardData.unk_b8 && (unk_7101860968.nIDHash == selectedHash ||
+            unk_7101860970.nIDHash == selectedHash || unk_7101860978.nIDHash == selectedHash))
             sub_710018df60();
         else
             sgtUILeaderboardData.tRingUI.SelectControl(control, IconSelectionChanged);
