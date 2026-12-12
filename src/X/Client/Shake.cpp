@@ -525,21 +525,21 @@ void ShakeUpdate(
 
 
 
-// NON_MATCHING: 2 of 47 instructions. In the disabled branch the original computes the address of
-// cgqIdentity.wdReal (add x8, x8, #0xc) before the store of wvImag.z; ours computes it after.
+
+
 void ShakeGetCameraOffset(
     const ShakeRWindowData & tShakeRWindowData,
     Vector3D & wvCameraOffset,
     Quaternion & qCameraRotation)
 {
-    if (Prefs::GetVideoPrefs().GetDisableScreenShake())
-    {
-        wvCameraOffset = cgwvNull;
-        qCameraRotation = cgqIdentity;
-    }
-    else
+    if (!Prefs::GetVideoPrefs().GetDisableScreenShake())
     {
         wvCameraOffset = tShakeRWindowData.wvCameraOffset;
         qCameraRotation = tShakeRWindowData.qCameraRotation;
+    }
+    else
+    {
+        wvCameraOffset = cgwvNull;
+        qCameraRotation = cgqIdentity;
     }
 }
