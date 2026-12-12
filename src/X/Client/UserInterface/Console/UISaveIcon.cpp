@@ -87,15 +87,16 @@ void sResetToDefaultPosition()
     Rect2D rectSafeUIC;
     CGameGetSafeViewportUIC( rectSafeUIC );
 
+    float flY;
     if ( PlayerGetNumPlayers() < 4 )
     {
-        sgtSaveIconState.vecIconCenterUIC.y = rectSafeUIC.top + 10.0f + sgtSaveIconState.vecBackgroundDimUIC.y * 0.5f;
+        flY = rectSafeUIC.top + 10.0f + sgtSaveIconState.vecBackgroundDimUIC.y * 0.5f;
     }
     else
     {
-        sgtSaveIconState.vecIconCenterUIC.y = rectSafeUIC.Height() * 0.5f - sgtSaveIconState.vecBackgroundDimUIC.y * 0.5f;
+        flY = rectSafeUIC.Height() * 0.5f - sgtSaveIconState.vecBackgroundDimUIC.y * 0.5f;
     }
-    sgtSaveIconState.vecIconCenterUIC.x = rectSafeUIC.right - sgtSaveIconState.vecBackgroundDimUIC.x * 0.5f;
+    sgtSaveIconState.vecIconCenterUIC.Set( rectSafeUIC.right - sgtSaveIconState.vecBackgroundDimUIC.x * 0.5f, flY );
 }
 void sStartIconDraw()
 {
