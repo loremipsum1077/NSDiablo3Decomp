@@ -1065,7 +1065,11 @@ int32 UIEdit::sValidateString(
         {
             uint32 nCodepoint = Blizzard::Unicode::GetCodepointFromUTF8( &pszPos );
             uint32 dwSize = (uint32)( pszPos - pszPrevPos );
-            if ( nCodepoint == 0 || nRemainingCharacters == 0 || (uint32)nAvailableSpace < dwSize )
+            if ( nCodepoint == 0 )
+            {
+                break;
+            }
+            if ( nRemainingCharacters == 0 || (uint32)nAvailableSpace < dwSize )
             {
                 break;
             }
@@ -1079,17 +1083,15 @@ int32 UIEdit::sValidateString(
             if ( nCodepoint == '\n' && !( m_dwFlags & ( 1 << EDIT_FLAG_ACCEPTS_RETURN ) ) )
             {
                 uszBuffer[nNewPosition++] = ' ';
-            }
-            else
-            {
-
-                SigmaMemoryCopy( uszBuffer + nNewPosition, pszPrevPos, dwSize );
-                nNewPosition += dwSize;
+                --nRemainingCharacters;
+                nAvailableSpace -= dwSize;
+                continue;
             }
 
+            SigmaMemoryCopy( uszBuffer + nNewPosition, pszPrevPos, dwSize );
+            nNewPosition += dwSize;
             --nRemainingCharacters;
             nAvailableSpace -= dwSize;
-
         }
     }
     uszBuffer[nNewPosition] = 0;
