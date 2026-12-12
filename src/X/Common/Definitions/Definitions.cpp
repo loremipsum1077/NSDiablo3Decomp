@@ -930,9 +930,9 @@ void GroupDefinition::ResizeCache(uint32 dwCacheSizeOverride)
     while (ptNext != NULL)
     {
 
-
         DefDataElementID idDefinition = ptInstancesNew->ElementNew();
-        DefDataElement * ptDefData = ptInstancesNew->ElementGet(idDefinition);
+        const uint32 dwIndex = (uint32)idDefinition & 0x3ffff;
+        DefDataElement * ptDefData = &ptInstancesNew->ptData[dwIndex];
 
         ptDefData->id = idDefinition;
         ptDefData->lpDefinitionBase = ptNext->lpDefinitionBase;
