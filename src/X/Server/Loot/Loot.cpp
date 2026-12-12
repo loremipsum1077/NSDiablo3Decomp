@@ -5343,9 +5343,10 @@ void LootDetermineRandomAffixes(LootSpecifier & tSpecifier)
     }
 
     int32 nTotalAffixes = nRandomAffixes + nMajorAffixes + nMinorAffixes;
-    if (tSpecifier.unk_e0 && nTotalAffixes + tSpecifier.nNumAffixes > 5)
+    if (tSpecifier.unk_e0)
     {
-        do
+        const int32 nExistingAffixes = tSpecifier.nNumAffixes;
+        while (nTotalAffixes + nExistingAffixes > 5)
         {
             if (nMinorAffixes > 0)
                 nMinorAffixes--;
@@ -5356,7 +5357,7 @@ void LootDetermineRandomAffixes(LootSpecifier & tSpecifier)
             else
                 return;
             nTotalAffixes = nRandomAffixes + nMajorAffixes + nMinorAffixes;
-        } while (nTotalAffixes + tSpecifier.nNumAffixes > 5);
+        }
     }
 
     if (nTotalAffixes > 0 && tSpecifier.nAffixLevel > 0)
