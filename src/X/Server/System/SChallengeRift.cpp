@@ -73,25 +73,16 @@ void ChallengeRift::HandleChallengeRewards(Player * ptPlayer, int32 nTotalTimeMS
 
         if (!sPlayerEligibleforReward(ptPlayer))
         {
-
-
             tInfo.challengeRiftRewardState = CRRS_REWARD_PREVIOUSLY_EARNED;
-        } else {
-            tInfo.challengeRiftRewardState = (nTotalTimeMS < ptOverrides->nWeeklyChallengeCompletionMilliseconds) ? CRRS_REWARD_JUST_EARNED : CRRS_REWARD_UNEARNED;
-
-
-
-
-
-
-
-
-
-
-            if (tInfo.challengeRiftRewardState == CRRS_REWARD_JUST_EARNED)
-            {
-                GrantChallengeReward(ptPlayer, challengeRewardHandle);
-            }
+        }
+        else if (nTotalTimeMS < ptOverrides->nWeeklyChallengeCompletionMilliseconds)
+        {
+            tInfo.challengeRiftRewardState = CRRS_REWARD_JUST_EARNED;
+            GrantChallengeReward(ptPlayer, challengeRewardHandle);
+        }
+        else
+        {
+            tInfo.challengeRiftRewardState = CRRS_REWARD_UNEARNED;
         }
     }
 
