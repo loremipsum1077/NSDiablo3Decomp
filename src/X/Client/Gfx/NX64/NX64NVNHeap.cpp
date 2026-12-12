@@ -58,9 +58,6 @@ void * NX64NVNHeap::MemAllocTracked(size_t size, size_t align, BOOL bClear, cons
     return MemAlloc(size, align, bClear);
 }
 
-// NON_MATCHING: in the inlined GetBlockFlags the operands of one `and` are commuted
-// (x14, x17 for x17, x14); FreePage, which inlines the same FreeFromPage, matches.
-// Rewriting GetBlockFlags (operand order, single-expression local, and-then-return) changes nothing.
 #line 58
 void NX64NVNHeap::MemFree(
     void * pMem)
@@ -267,8 +264,8 @@ inline void NX64NVNHeap::FreeFromPage(Page * pPage, uintptr_t uAddress, BOOL bTr
 {
     Heap * pHeap = pPage->pHeap;
     BlockFlags uFlags = BLOCK_FLAGS_USED;
-    size_t uBlockCount = 0;
     size_t uBlockIndex = (uAddress - pPage->uAddress) / pHeap->uBlockSize;
+    size_t uBlockCount = 0;
     const size_t uMaxBlocks = GetBlocksCount(pHeap);
     while (uBlockIndex < uMaxBlocks)
     {
