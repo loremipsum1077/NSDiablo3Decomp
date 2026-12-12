@@ -1952,7 +1952,7 @@ void TypeDescriptorClass_DT_VARIABLEARRAY::SerializeToBinary(void * lpDefinition
     int32 nCount = ser.dwSize / nFullSize;
     for (int32 i = 0; i < nCount; ++i) {
         void *lpdefChild = pArrayBase + (int64)i * nFullSize;
-        ptAuxTypeDesc->SerializeToBinary(lpdefChild, fieldChild, lpDst, ser.dwOffset + i * nPlatformSize, dwTotalSize);
+        ptAuxTypeDesc->SerializeToBinary(lpdefChild, fieldChild, lpDst, ser.dwOffset + (int64)i * nPlatformSize, dwTotalSize);
     }
 }
 
