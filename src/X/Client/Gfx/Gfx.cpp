@@ -1361,7 +1361,7 @@ void GfxDynamicStuffDispose()
 
 
 
-// NON_MATCHING: 25 of 231 insns differ (size equal). Only the per-worker render-target dimension block (1463-1468) differs: the original keeps the six stores ahead of the two compare-and-divide sequences and loads the width into w10; ours hoists the divides above the stores. Tried ternary on the stored fields, on dwWidth/dwHeight with (float) casts, and on flRTWidth != 0.0f. GfxWindowChangeDisplayMode (1699) has the same block and the same mismatch.
+
 BOOL GfxWindowOpen(
     const DisplayMode & tMode )
 {
@@ -1456,9 +1456,9 @@ BOOL GfxWindowOpen(
             gptGfxData->flModeWidth = (float)dwWidth;
             gptGfxData->flModeHeight = (float)dwHeight;
 
-            for ( int32 worker = 0; worker < 1; worker++ )
+            // This platform has a single render worker.
             {
-                RenderWorkerData & workerData = gptGfxData->workerData[worker];
+                RenderWorkerData & workerData = gptGfxData->workerData[0];
 
                 workerData.dwRTWidth = dwWidth;
                 workerData.dwRTHeight = dwHeight;
@@ -1680,7 +1680,7 @@ const DisplayMode & GfxGetCurrentDisplayMode()
     return gptGfxData->tCurrentMode;
 }
 
-// NON_MATCHING: 192 B both, 25/48 insns differ: the original stores the four RT dimension fields before each compare-and-divide (1709, 1710); ours computes both divides first. Tried if/else stores instead of the ternaries and the DWARF line layout (same as GfxWindowOpen 1463-1468).
+
 
 
 
@@ -1698,9 +1698,9 @@ void GfxWindowChangeDisplayMode(
         gptGfxData->flModeWidth = (float)dwWidth;
         gptGfxData->flModeHeight = (float)dwHeight;
 
-        for (int32 worker = 0; worker < 1; worker++)
+        // This platform has a single render worker.
         {
-            RenderWorkerData & workerData = gptGfxData->workerData[worker];
+            RenderWorkerData & workerData = gptGfxData->workerData[0];
 
             workerData.dwRTWidth = dwWidth;
             workerData.dwRTHeight = dwHeight;
