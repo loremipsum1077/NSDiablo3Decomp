@@ -4141,7 +4141,7 @@ static BOOL sSQuestsInstanceProcessNotification(
 }
 
 
-// NON_MATCHING: 1324 B, same size; 2 instructions differ: at line 4221 our build tests bWasUnassigned (cmn w27,#1) before eInstanceState == ACTIVE, the original after. Tried bWasUnassigned == TRUE and parenthesising the last two operands.
+// Process quest notifications and synchronize changes to the players.
 BOOL SQuestsProcessNotification(
     QuestNotificationMessage & tMessage)
 {
@@ -4219,8 +4219,8 @@ BOOL SQuestsProcessNotification(
                         SPlayerRefreshWaypointDestination(ptPlayer->idPlayerACD);
                     }
 
-                    else if (tQuestInstance.eInstanceState == QUEST_INSTANCE_ACTIVE && bWasUnassigned &&
-                        tQuestInstance.nCurrentStepUID != QUEST_UNASSIGNED_STEP_UID)
+                    else if (bWasUnassigned && tQuestInstance.nCurrentStepUID != QUEST_UNASSIGNED_STEP_UID &&
+                        tQuestInstance.eInstanceState == QUEST_INSTANCE_ACTIVE)
                     {
 
                         Player *ptPlayer = PlayerGetByACD(idACDPlayer);
