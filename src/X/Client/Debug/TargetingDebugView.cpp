@@ -58,12 +58,15 @@ void UpdateTargetDebugging() {
         if (ptRActor)
             ptACDTarget = ACDTryToGet(ptRActor->idACD);
 
+        const CHAR * name;
         if (ptACDTarget) {
             vecUIC.x -= (float)(strlen(MarkerNameGetString(ptACDTarget->tName)) / 2);
+            name = MarkerNameGetString(ptACDTarget->tName);
         } else {
+            name = "NONE";
             vecUIC.x -= 2.0f;
         }
-        strBlockingReads.Format("Current Target: - %s", ptACDTarget ? MarkerNameGetString(ptACDTarget->tName) : "NONE");
+        strBlockingReads.Format("Current Target: - %s", name);
         FontStringDrawUIC(tProps, FormattedText(strBlockingReads.str(), PARSE_DEFAULT, FALSE), vecUIC, crgbaWhite, &crgbaBlack, 0.0f, TRUE, NULL, RENDERLAYER_UI_OVERLAY, FALSE);
     }
 }

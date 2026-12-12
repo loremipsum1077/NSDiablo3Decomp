@@ -2283,7 +2283,7 @@ Address,Quality,Size,Name
 0x00000071000ddba0,O,000328,_Z10sDrawTouchRK8Vector2DS1_i
 0x00000071000ddcf0,O,000452,_ZN7Console17TouchPadDebugDrawEhRf
 0x00000071000ddec0,O,000072,_GLOBAL__sub_I_ControllerDebugView.cpp
-0x00000071000ddf10,M,000668,_ZN7Console21UpdateTargetDebuggingEv
+0x00000071000ddf10,O,000668,_ZN7Console21UpdateTargetDebuggingEv
 0x00000071000de1b0,O,000004,_ZN15XTypeDescriptorD2Ev
 0x00000071000de1c0,O,000136,_ZN17VibrationGroupDefC1Ev
 0x00000071000de250,O,000008,_ZN17VibrationGroupDef11GetMaxCountEv
