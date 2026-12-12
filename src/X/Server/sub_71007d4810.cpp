@@ -24,14 +24,14 @@ static blz::vector<unk_1a39a58_entry> unk_1a39a58 = {
 
 static blz::vector<int32> unk_1a39a70 = {3, 0, 1, 2};
 
-// NON_MATCHING: The flag shift moves across SGameGlobalsGet, changing five instructions in the bit clear.
 extern "C" void sub_71007d4890(TimerID, DataID idOwner, void *param)
 {
     uint32 index = (uint32)(uintptr_t)param;
     SWorldRemovePlayersAndFlagForDeletion(WorldCommonFindBySNO(GlobalSNOGet(unk_1a39a58[index].unk_0), TRUE));
     ActorFlagForDeletion((ActorID)ACDGetOwner((ACDID)idOwner));
     int32 bit = unk_1a39a70[index];
-    SGameGlobalsGet().uPandemoniumFlags &= ~(1u << bit);
+    auto &flags = SGameGlobalsGet().uPandemoniumFlags;
+    flags &= ~(1u << bit);
     SGameGlobals &globals = SGameGlobalsGet();
     POS pos = globals.listCompletedBossEncounters.Find(GlobalSNOGet(unk_1a39a58[index].unk_4));
     if (pos)
