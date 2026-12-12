@@ -704,7 +704,6 @@ TexAnimMatrixType TexAnimGetTexMatrix(Matrix4x4 & mTex, const TexAnimParams * pt
 
 
 
-// NON_MATCHING: the U and V scale selects at +0xcc are scheduled in reverse order.
 TexAnimMatrixType TexAnimGetTexMatrix(Matrix4x4 & mTex, const CHAR * pTexAnimCompParams, uint32 dwTexAnimCompParamsSize, const TexAnimState * ptTexAnimState, const TextureDefinition * ptTextureDef) {
     const TexAnimState & tTexAnimState = *ptTexAnimState;
     if (pTexAnimCompParams == NULL) {
@@ -735,8 +734,9 @@ TexAnimMatrixType TexAnimGetTexMatrix(Matrix4x4 & mTex, const CHAR * pTexAnimCom
             f11 = 1.0f;
             f22 = 1.0f;
         }
-        mTex._11 = f11; mTex._12 = 0.0f; mTex._13 = 0.0f; mTex._14 = 0.0f;
-        mTex._21 = 0.0f; mTex._22 = f22; mTex._23 = 0.0f; mTex._24 = 0.0f;
+        mTex._11 = f11; mTex._22 = f22;
+        mTex._12 = 0.0f; mTex._13 = 0.0f; mTex._14 = 0.0f;
+        mTex._21 = 0.0f; mTex._23 = 0.0f; mTex._24 = 0.0f;
         mTex._31 = 0.0f; mTex._32 = 0.0f; mTex._33 = 1.0f; mTex._34 = 0.0f;
         mTex._41 = tTexAnimState.flUTrans; mTex._42 = tTexAnimState.flVTrans; mTex._43 = 0.0f; mTex._44 = 1.0f;
         break;
@@ -959,7 +959,6 @@ TexAnimMatrixType TexAnimGetTexMatrixForBillboard(Matrix4x4 & mTex, const TexAni
 
 
 
-// NON_MATCHING: The simple-translation scale select and first matrix store are scheduled in a different order at +0x70.
 TexAnimMatrixType TexAnimGetTexMatrixForBillboard(Matrix4x4 & mTex, const CHAR * pTexAnimCompParams, uint32 dwTexAnimCompParamsSize, const TexAnimState * ptTexAnimState, const TextureFramesInfo & tTexFramesInfo) {
     const TexAnimState & tTexAnimState = *ptTexAnimState;
     if (pTexAnimCompParams == NULL) {
@@ -989,9 +988,9 @@ TexAnimMatrixType TexAnimGetTexMatrixForBillboard(Matrix4x4 & mTex, const CHAR *
             f11 = 1.0f;
             f22 = 1.0f;
         }
-        mTex._11 = f11;
         mTex._12 = 0.0f;
         mTex._21 = 0.0f;
+        mTex._11 = f11;
         mTex._22 = f22;
         break;
     }
