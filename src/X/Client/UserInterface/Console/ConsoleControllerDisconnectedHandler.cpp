@@ -56,11 +56,9 @@ struct ControllerConnectedGlobals
 
     ControllerConnectedGlobals()
     {
-        bShowing = FALSE;
-
         for (uint32 i = 0; i < MAX_CONTROLLERS; ++i) { bControllersNeeded[i] = FALSE; }
-
         nControllerNeedingReconnect = -1;
+        bShowing = FALSE;
         bPauseApplied = FALSE;
 
         idLastFocusedControl = GetUIIDNone();
