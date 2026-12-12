@@ -273,9 +273,9 @@ void ServerAchievementsInterface::PlayerAchievementsRecord::SendAccumulatedUpdat
                 AchievementsShared::SendAchievementCriteriaUpdate(m_gameAccount, ptStart->unk_0, ptStart, it - ptStart); ptStart = it;
             }
         }
-        if (it - ptStart) AchievementsShared::SendAchievementCriteriaUpdate(m_gameAccount, ptStart->unk_0, ptStart, it - ptStart);
-        m_criteriaUpdateBuffer.clear();
+        if (it != ptStart) AchievementsShared::SendAchievementCriteriaUpdate(m_gameAccount, ptStart->unk_0, ptStart, it - ptStart);
     }
+    m_criteriaUpdateBuffer.clear();
     if (!m_achievementsBuffer.empty()) {
         const blz::pair<uint32, unsigned long> * ptStart = m_achievementsBuffer.begin();
         const blz::pair<uint32, unsigned long> * it = m_achievementsBuffer.begin();
@@ -284,9 +284,9 @@ void ServerAchievementsInterface::PlayerAchievementsRecord::SendAccumulatedUpdat
                 AchievementsShared::SendAchievementAwardedMessage(m_gameAccount, ptStart->first, ptStart, it - ptStart); ptStart = it;
             }
         }
-        if (it - ptStart) AchievementsShared::SendAchievementAwardedMessage(m_gameAccount, ptStart->first, ptStart, it - ptStart);
-        m_achievementsBuffer.clear();
+        if (it != ptStart) AchievementsShared::SendAchievementAwardedMessage(m_gameAccount, ptStart->first, ptStart, it - ptStart);
     }
+    m_achievementsBuffer.clear();
 }
 void ServerAchievementsInterface::PlayerAchievementsRecord::EnableNotifications() {
     OnlineService::AchievementsEngine::Listener::EnableNotifications();
