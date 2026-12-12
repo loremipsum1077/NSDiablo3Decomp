@@ -398,7 +398,7 @@ void PauseOptionsListDataSource::UpdateOptionsAvailability()
     m_menuItems.push_back(pauseOption);
 }
 
-// NON_MATCHING: four instructions differ in the option checks.
+
 BOOL PauseOptionsListDataSource::IsItemEnabled(const UIConsoleListBox & tListBox, const int32 nIndex)
 {
 
@@ -442,7 +442,7 @@ BOOL PauseOptionsListDataSource::IsItemEnabled(const UIConsoleListBox & tListBox
             case DIFFICULTY:
             {
                 BOOL bIsHardcore = ptPlayer->tHeroStateData.uPlayerFlags & 1;
-                return bIsPrimaryHost && !bIsHardcore;
+                return !bIsHardcore && bIsPrimaryHost;
             }
             case NETWORK_SETTINGS:
                 return bIsPrimaryHost;
