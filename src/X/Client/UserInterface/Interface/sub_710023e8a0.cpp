@@ -175,10 +175,12 @@ extern "C" uint32 sub_710023edc0(uint32 index)
 }
 
 // Probably: find the position of an unlock bit in screen order.
-// NON_MATCHING: Pointer subtraction lowers to an arithmetic shift. The target uses a logical shift for this nonnegative distance.
+// The unsigned distance from the start also gives the vector size if the node is absent.
 extern "C" size_t sub_710023edd0(uint32 node)
 {
-    return blz::find(unk_71017ff458.begin(), unk_71017ff458.end(), node) - unk_71017ff458.begin();
+    const auto first = unk_71017ff458.begin();
+    const auto found = blz::find(first, unk_71017ff458.end(), node);
+    return (reinterpret_cast<uintptr_t>(found) - reinterpret_cast<uintptr_t>(first)) / sizeof(*first);
 }
 
 // Probably: notify the player and replay the glow animation for each newly unlocked node.
