@@ -3773,15 +3773,16 @@ void PowerAPIBuffStartData::_Initialize(PowerID _idPower)
     pOnEquipmentChangeEffect = NULL;
     pOnSkillChangeEffect = NULL;
     pOnMessageEffect = NULL;
+    eAppearanceAttribute = ATTRIBUTE_BUFF_VISUAL_EFFECT;
     nAppearanceParameter = -1;
     nLookOverrideHash = 0;
     eDamageType = -1;
     flPrimaryAttributeBonusMultiplier = 1.0f;
     flDamagePerSecond = 0.0f;
     snoDOTDamageSourcePower = SNO_NONE;
-    flPetDamageScalar = 1.0f;
     flClassBonusMultiplier = 1.0f;
     flSkillsBonusMultiplier = 1.0f;
+    flPetDamageScalar = 1.0f;
     bAppliedDamageReductionEffects = FALSE;
     bDOTCrit = FALSE;
     bDOTCanCrit = TRUE;
@@ -3814,7 +3815,6 @@ void PowerAPIBuffStartData::_Initialize(PowerID _idPower)
     nBuffIndex = 0;
     nBuffData = 0;
     flBuffData = 0.0f;
-    eAppearanceAttribute = ATTRIBUTE_BUFF_VISUAL_EFFECT;
     flShieldAmount = 0.0f;
     nAuraPriority = 0;
     bChanneled = FALSE;
