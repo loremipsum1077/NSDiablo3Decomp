@@ -1382,7 +1382,7 @@ static void sValidateFeederLightType(
 
 
 
-// NON_MATCHING: 9644 vs 9644 bytes, 1 instruction differs: `orr x8, x20, x23` (line 1451, fExclude) has its operands swapped (register commute only); tried both operand orders, !(a || b), one-line if/else.
+
 void Weather::Update(
     RWindow & tRWindow,
     float flDeltaTime,
@@ -1448,7 +1448,7 @@ void Weather::Update(
                 Light* ptFeederLight0 = LightTryToGet(tData.idFeederLights[i * 2]);
                 Light* ptFeederLight1 = LightTryToGet(tData.idFeederLights[i * 2 + 1]);
 
-                BOOL fExclude = ptFeederLight0 == 0 && ptFeederLight1 == 0;
+                BOOL fExclude = ptFeederLight0 ? FALSE : ptFeederLight1 == nullptr;
                 if (fExclude)
                     ptLight->dwFlags |= (1 << LIGHT_IS_EXCLUDED_BIT);
                 else
