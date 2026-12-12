@@ -4854,7 +4854,7 @@ void CScenesUpdateEnvironmentRActors()
         BOOL bIsVisible = sSceneIsVisible(cam, ptCScene);
         if (bIsVisible) ptCScene->dwFlags |= (1 << CSCENE_LAST_VISIBLE_BIT); else ptCScene->dwFlags &= ~(1 << CSCENE_LAST_VISIBLE_BIT);
 
-        if (!bWasVisible && bIsVisible)
+        if (bIsVisible && !bWasVisible)
         {
             POS pos = ptCScene->listSceneRActors.GetHeadPosition();
             while (pos)
@@ -4864,7 +4864,7 @@ void CScenesUpdateEnvironmentRActors()
                 RActorCollisionInitialize(ptRActor);
             }
         }
-        else if (bWasVisible && !bIsVisible)
+        else if (!bIsVisible && bWasVisible)
         {
             POS pos = ptCScene->listSceneRActors.GetHeadPosition();
             while (pos)
