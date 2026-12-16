@@ -4283,7 +4283,7 @@ BOOL GroupDefinition::AutoPurgeIfNeeded(uint32 dwEstNewElementSize, BOOL fWillCr
 
     int32 nIterationCount = 1000;
     BOOL fShouldPurge = CacheManagerShouldPurge(dwEstNewElementSize, fWillCreateInstance);
-    while (fShouldPurge)
+    while (fShouldPurge && nIterationCount != 0)
     {
         BOOL fSuccess;
 
@@ -4311,8 +4311,8 @@ BOOL GroupDefinition::AutoPurgeIfNeeded(uint32 dwEstNewElementSize, BOOL fWillCr
 
 
         fShouldPurge = CacheManagerShouldPurge(dwEstNewElementSize, fWillCreateInstance);
-        if (--nIterationCount == 0)
-            break;
+        nIterationCount--;
+
     }
     return TRUE;
 }
@@ -4548,7 +4548,7 @@ void GroupDefinition::sLoad(const SNO sno, const BOOL fIsExternal, const BOOL fW
 
             ptSNOElement = SNOMLFileOpenForRead(snoname);
         }
-fUseFallbackData = TRUE;
+        fUseFallbackData = TRUE;
     }
 
 
@@ -5878,7 +5878,7 @@ void GroupDefinition::MergePendingSNOs()
 
 
 
-        while ((ptPendingDefData = ptPendingInstances->Iterate(tIterator)) != NULL)
+        for (ptPendingDefData = ptPendingInstances->Iterate(tIterator); ptPendingDefData != NULL; ptPendingDefData = ptPendingInstances->Iterate(tIterator))
         {
 
 
