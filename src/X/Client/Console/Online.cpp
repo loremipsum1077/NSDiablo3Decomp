@@ -5031,13 +5031,13 @@ void ADHocUpdateHost(
         else if (nn::ldn::GetState() == nn::ldn::State_Initialized)
         {
             nn::ldn::NetworkConfig networkConfig = {};
-            networkConfig.intentId.localCommunicationId = 0x01001b300b9be000;
-            networkConfig.intentId.sceneId = 1;
+            // Inference: the helper; the original stores the scene and its reserved bytes as one word.
+            networkConfig.intentId = nn::ldn::MakeIntentId(0x01001b300b9be000, 1);
             networkConfig.channel = 0;
             networkConfig.nodeCountMax = 4;
             networkConfig.localCommunicationVersion = 0;
 
-            static const uint8_t passphrase[16] = { 0xce, 0x83, 0x3a, 0x55, 0xd6, 0x92, 0xca, 0x7d, 0x57, 0x88, 0x7e, 0x2e, 0x2f, 0xce, 0x7a, 0xb7 };
+            const uint8_t passphrase[16] = { 0xce, 0x83, 0x3a, 0x55, 0xd6, 0x92, 0xca, 0x7d, 0x57, 0x88, 0x7e, 0x2e, 0x2f, 0xce, 0x7a, 0xb7 };
 
 
 
