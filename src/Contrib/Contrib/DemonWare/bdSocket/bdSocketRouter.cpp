@@ -1208,7 +1208,7 @@ bdBool bdSocketRouter::tryToFindConnection(void * data,
     bdHashMap<bdEndpoint, bdDTLSAssociation *, bdEndpointHashingClass>::Iterator iterator = m_dtls.getIterator();
     bdBool found = false;
 
-    while (!found && iterator)
+    while (iterator && !found)
     {
 
         bdEndpoint key = m_dtls.getKey(iterator);
@@ -1243,7 +1243,6 @@ bdBool bdSocketRouter::tryToFindConnection(void * data,
             if (returnVal >= 0 || returnVal == BD_NET_WOULD_BLOCK)
             {
                 // Inference: successful receive sets found; original +0x574 materializes true after migration handling.
-                found = true;
                 val = returnVal;
 
 
@@ -1255,8 +1254,8 @@ bdBool bdSocketRouter::tryToFindConnection(void * data,
 
 
 
-                if (dtlsAddrHandle !=
-                    dtls->getAddrHandle()) {
+                if (dtls->getAddrHandle() !=
+                    dtlsAddrHandle) {
 
                     if (!dtls->getAddrHandle().isNull())
                     {
@@ -1304,6 +1303,7 @@ bdBool bdSocketRouter::tryToFindConnection(void * data,
                         bdUseVAArgs();
                     }
                 }
+                found = true;
             }
         }
 
