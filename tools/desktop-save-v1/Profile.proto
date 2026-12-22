@@ -31,6 +31,7 @@ message HeroProfile {
   optional uint64 gold_collected = 102;
   optional uint64 death_time = 103;
   optional KillerInfo killer_info = 104;
+  optional sint32 alt_level_at_death = 105;
 }
 
 message AccountProfile {
