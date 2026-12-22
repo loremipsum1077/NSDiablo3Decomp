@@ -33,7 +33,7 @@ jobs:
           test_data_provenance test_validate_data
           test_receipts
           test_project_plan test_core_api test_status_report test_attribution_audit
-          test_indirect_flow_evidence
+          test_indirect_flow_evidence test_desktop_save
       - name: Check whitespace introduced after the initial import
         run: |
           if git rev-parse --verify HEAD^ >/dev/null 2>&1; then

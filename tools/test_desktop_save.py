@@ -48,6 +48,25 @@ class Attribs(unittest.TestCase):
         self.assertEqual(v1.HERO[(-4016) & 0xfff], 'LEVEL')
 
 
+class Schemas(unittest.TestCase):
+    KNOWN = {'size'}   # blz::string's, not a message field
+
+    def test_every_message_field_the_game_uses_is_in_the_schemas(self):
+        """A copy without a recognised 2.7.7 eboot.bin is built with these schemas, so a field the
+        game's source starts to use must be added here too, or that build doesn't compile."""
+        fields = set()
+        for path in SOURCE.glob('*.proto'):
+            fields.update(name.lower() for name in re.findall(
+                r'^\s*(?:optional|repeated|required)\s+\S+\s+(\w+)\s*=', path.read_text(), re.M))
+        missing = {}
+        for path in sorted((ROOT / 'src/X').rglob('*.cpp')):
+            for name in re.findall(r'(?:\.|->)\s*(?:set|add|mutable|has|clear)_([a-z0-9_]+)\s*\(',
+                                   path.read_text(errors='replace')):
+                if name not in fields and 'has_' + name not in fields and name not in self.KNOWN:
+                    missing.setdefault(name, path.relative_to(ROOT).as_posix())
+        self.assertEqual(missing, {})
+
+
 # Independently authored sample values. These records exercise the format; they
 # are not a substitute for driving the actual desktop game's save manager.
 FIXTURES = {
