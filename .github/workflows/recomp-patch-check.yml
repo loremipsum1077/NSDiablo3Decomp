@@ -6,6 +6,12 @@ name: Recomp patch check (no game data)
 # and platform, in about a minute. If it fails, re-anchor the patch in NSD3Recomp first.
 'on':
   pull_request:
+    # Docs-only changes skip this.
+    paths:
+      - '**'
+      - '!**.md'
+      - '!docs/**'
+      - '!LICENSES/**'
   workflow_dispatch:
 
 permissions:

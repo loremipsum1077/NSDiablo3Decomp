@@ -2,7 +2,18 @@ name: Contributor checks (no game inputs)
 
 'on':
   pull_request:
+    # Docs-only changes skip this.
+    paths:
+      - '**'
+      - '!**.md'
+      - '!docs/**'
+      - '!LICENSES/**'
   push:
+    paths:
+      - '**'
+      - '!**.md'
+      - '!docs/**'
+      - '!LICENSES/**'
   workflow_dispatch:
 
 permissions:
