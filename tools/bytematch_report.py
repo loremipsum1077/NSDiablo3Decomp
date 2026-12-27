@@ -13,8 +13,11 @@ Inputs, for the version in tools/config.toml:
   data/<version>/function_files.csv   owner file per function; each file is one unit
 
 L (excluded library) rows are left out, as in the README. A function that is not O counts as
-0% because the inventory has no partial score. Data is not measured, and no unit is marked
-complete ("linked"): matching functions do not show that the linked file is identical.
+0% because the inventory has no partial score. Data is not measured.
+
+A unit is complete ("fully linked") when all its functions match: the build links only code
+compiled from source, never the game's own objects. It does not mean that the unit's data or
+the whole linked file is identical to the original.
 """
 import argparse
 import collections
@@ -54,8 +57,11 @@ def demangle(names):
     return dict(zip(names, out))
 
 
-def measures(functions, units=1):
-    """objdiff's totals for (size, matched) pairs. 64-bit counts are strings, as objdiff writes them."""
+def measures(units):
+    """objdiff's totals for units, each a list of (size, matched). 64-bit counts are strings, as in objdiff."""
+    functions = [f for unit in units for f in unit]
+    complete = [unit for unit in units if all(ok for _, ok in unit)]
+    linked = sum(s for unit in complete for s, _ in unit)
     total, matched = sum(s for s, _ in functions), sum(s for s, ok in functions if ok)
     count, exact = len(functions), sum(ok for _, ok in functions)
     code = 100 * matched / total if total else 100.0
@@ -63,7 +69,8 @@ def measures(functions, units=1):
             "matched_code_percent": code, "matched_data_percent": 100.0,
             "total_functions": count, "matched_functions": exact,
             "matched_functions_percent": 100 * exact / count if count else 100.0,
-            "complete_data_percent": 100.0, "total_units": units}
+            "complete_code": str(linked), "complete_code_percent": 100 * linked / total if total else 100.0,
+            "complete_data_percent": 100.0, "total_units": len(units), "complete_units": len(complete)}
 
 
 def build(functions, owners, sources, demangled):
@@ -81,12 +88,12 @@ def build(functions, owners, sources, demangled):
         sizes = [(int(r["Size"]), r["Quality"] == "O") for r in rows]
         area = category(path)
         areas[area].append(sizes)
-        metadata = {"progress_categories": [area[0]]}
+        metadata = {"complete": all(ok for _, ok in sizes), "progress_categories": [area[0]]}
         if source:  # The protobuf bindings are generated from the game and never committed.
             metadata["source_path"] = source
         units.append({
             "name": str(PurePosixPath(path).with_suffix("")),
-            "measures": measures(sizes),
+            "measures": measures([sizes]),
             "functions": [{
                 "name": r["Name"], "size": str(size), "fuzzy_match_percent": 100.0 if ok else 0.0,
                 "metadata": {"demangled_name": demangled[r["Name"]],
@@ -98,13 +105,12 @@ def build(functions, owners, sources, demangled):
         raise ValueError("Two source files give the same unit name")
 
     order = [category(prefix) for prefix, _ in AREAS] + [OTHER]
-    everything = [f for area in areas.values() for unit in area for f in unit]
     return {
-        "measures": measures(everything, len(units)),
+        "measures": measures([unit for area in areas.values() for unit in area]),
         "units": units,
         "version": 2,
         "categories": [{"id": area[0], "name": area[1],
-                        "measures": measures([f for unit in areas[area] for f in unit], len(areas[area]))}
+                        "measures": measures(areas[area])}
                        for area in order if area in areas],
     }
 

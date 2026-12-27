@@ -21,12 +21,15 @@ class ReportTests(unittest.TestCase):
         generated, unit = report["units"]
         self.assertEqual((generated["name"], unit["name"]), ("X/Common/Protobuf/B.pb", "X/Server/AI/A"))
         self.assertNotIn("source_path", generated["metadata"])
-        self.assertEqual(unit["metadata"], {"progress_categories": ["x-server"], "source_path": "src/X/Server/AI/A.cpp"})
+        self.assertEqual(unit["metadata"], {"complete": False, "progress_categories": ["x-server"],
+                                            "source_path": "src/X/Server/AI/A.cpp"})
         self.assertEqual([(f["metadata"]["demangled_name"], f["size"], f["fuzzy_match_percent"]) for f in unit["functions"]],
                          [("Foo::Bar()", "12", 100.0), ("f", "4", 0.0)])
         self.assertEqual((unit["measures"]["total_code"], unit["measures"]["matched_code"],
                           unit["measures"]["matched_code_percent"]), ("16", "12", 75.0))
         self.assertEqual((report["measures"]["total_functions"], report["measures"]["matched_functions"]), (3, 2))
+        self.assertTrue(generated["metadata"]["complete"])
+        self.assertEqual((report["measures"]["complete_code"], report["measures"]["complete_units"]), ("8", 1))
 
     def test_repository_report_agrees_with_the_readme(self):
         functions = b.read("functions.csv")
