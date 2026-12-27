@@ -22,6 +22,7 @@ companion repository.
 | Periodic whole-tree audits and receipts | [Validation](validation.md), [contributor report/CI](contributor_ci.md) |
 | Checker limits and compiler policy | [Checker policy](checker_policy.md), [compile flags](compile_flags.md), [late GlobalOpt plugin](late_globalopt.md) |
 | Overall status snapshot | `python3 tools/status_report.py --format 1`; retained per-mode labels and explicit evidence availability |
+| Progress report for [ByteMatch](https://bytematch.dev) | `python3 tools/bytematch_report.py`; uploaded by the ByteMatch report workflow from the committed labels |
 | Native desktop subsystem tests | [Standalone harness](../desktop/README.md) |
 | Scope and project metadata | [Project metadata](project_plan.md) |
 

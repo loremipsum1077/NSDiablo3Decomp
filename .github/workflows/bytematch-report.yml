@@ -1,0 +1,40 @@
+name: ByteMatch report (no game data)
+
+# Uploads the progress report https://bytematch.dev reads. It repeats the committed match
+# results in data/<version>/; nothing is built or checked against the game here.
+'on':
+  push:
+    branches: [dev]
+    # Docs-only changes skip this.
+    paths:
+      - '**'
+      - '!**.md'
+      - '!docs/**'
+      - '!LICENSES/**'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  report:
+    name: Progress report
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - name: Checkout without persistent credentials or submodules
+        uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
+        with:
+          persist-credentials: false
+          submodules: false
+      - name: Write the report
+        id: report
+        run: |
+          python3 tools/bytematch_report.py
+          echo "version=$(PYTHONPATH=tools python3 -c 'from project_version import VERSION; print(VERSION)')" >> "$GITHUB_OUTPUT"
+      - name: Upload the report
+        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+        with:
+          name: ${{ steps.report.outputs.version }}_report
+          path: build/${{ steps.report.outputs.version }}/report.json
+          if-no-files-found: error
